@@ -501,7 +501,7 @@ section{padding:7rem 0}
   -ms-overflow-style:none;
   cursor:grab;
   overscroll-behavior-x:contain;
-  touch-action:pan-x;
+  touch-action:pan-y;
   -webkit-overflow-scrolling:touch;
   scroll-snap-type:x mandatory;
 }
@@ -3222,7 +3222,7 @@ fleetScroll.addEventListener('mousemove',e=>{
 // Touch scroll for fleet on mobile — direction-aware JS handler
 var _ftx=0,_fty=0,_fsl=0,_fdir=null,_fon=false;
 fleetScroll.addEventListener('touchstart',function(e){_fon=true;_ftx=e.touches[0].clientX;_fty=e.touches[0].clientY;_fsl=fleetScroll.scrollLeft;_fdir=null;},{passive:true});
-fleetScroll.addEventListener('touchmove',function(e){if(!_fon)return;var dx=e.touches[0].clientX-_ftx,dy=e.touches[0].clientY-_fty;if(!_fdir)_fdir=Math.abs(dx)>Math.abs(dy)?'h':'v';if(_fdir==='h'){e.preventDefault();fleetScroll.scrollLeft=_fsl-dx;}},{passive:false});
+fleetScroll.addEventListener('touchmove',function(e){if(!_fon)return;var dx=e.touches[0].clientX-_ftx,dy=e.touches[0].clientY-_fty;if(!_fdir)_fdir=Math.abs(dx)>Math.abs(dy)?'h':'v';if(_fdir==='h'&&e.cancelable){e.preventDefault();fleetScroll.scrollLeft=_fsl-dx;}},{passive:false});
 fleetScroll.addEventListener('touchend',function(){_fon=false;_fdir=null;},{passive:true});
 
 // ===== VEHICLE COMPARISON =====
