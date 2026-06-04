@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ZIYAM by Eightlines Fleet – Refund & Cancellation Policy governing bookings, rentals, cancellations, refunds, security deposits, and related transactions." />
+  <meta name="robots" content="index, follow" />
+  <title>Refund &amp; Cancellation Policy | ZIYAM — Eightlines Fleet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════════
+       BRAND VARIABLES
+    ═══════════════════════════════════════════════════ */
+    :root {
+      --night:      #000051;
+      --void:       #000029;
+      --blue:       #173DED;
+      --blue-dim:   rgba(23, 61, 237, 0.18);
+      --blue-glow:  rgba(23, 61, 237, 0.45);
+      --blue-line:  rgba(23, 61, 237, 0.6);
+      --white:      #FFFFFF;
+      --off-white:  #E8EAF6;
+      --muted:      rgba(232, 234, 246, 0.55);
+      --glass-bg:   rgba(23, 61, 237, 0.06);
+      --glass-border: rgba(23, 61, 237, 0.22);
+      --radius:     16px;
+      --radius-sm:  10px;
+      --nav-h:      72px;
+      --font-head:  'Space Grotesk', sans-serif;
+      --font-body:  'Poppins', sans-serif;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--void); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2a55ff; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--void);
+      color: var(--off-white);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ═══════════════════════════════════════════════════
+       ANIMATED BG GRADIENT CANVAS
+    ═══════════════════════════════════════════════════ */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(23,61,237,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(23,61,237,0.09) 0%, transparent 60%),
+        linear-gradient(160deg, var(--void) 0%, var(--night) 50%, var(--void) 100%);
+    }
+
+    .bg-canvas::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(23,61,237,0.06) 0%, transparent 70%);
+      animation: pulse-glow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      0%   { opacity: 0.4; transform: scale(1); }
+      100% { opacity: 1;   transform: scale(1.15); }
+    }
+
+    /* ═══════════════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 64px);
+      background: rgba(0, 0, 41, 0.72);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border-bottom: 1px solid var(--glass-border);
+      transition: background 0.3s ease;
+    }
+
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-brand .brand-name {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.18em;
+      color: var(--white);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .nav-brand .brand-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.26em;
+      color: var(--blue);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .nav-badge {
+      font-size: 0.7rem;
+      font-family: var(--font-head);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px solid var(--glass-border);
+      padding: 6px 16px;
+      border-radius: 40px;
+      background: var(--blue-dim);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    /* ═══════════════════════════════════════════════════
+       MAIN WRAPPER
+    ═══════════════════════════════════════════════════ */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      padding-top: var(--nav-h);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      padding: clamp(80px, 12vw, 140px) clamp(20px, 8vw, 120px) clamp(60px, 8vw, 100px);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(23,61,237,0.18) 0%, transparent 70%);
+      pointer-events: none;
+      animation: pulse-glow 6s ease-in-out infinite alternate;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-family: var(--font-head);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px solid var(--glass-border);
+      padding: 8px 20px;
+      border-radius: 40px;
+      background: var(--blue-dim);
+      margin-bottom: 32px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue-glow);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .hero-title .accent-text {
+      background: linear-gradient(135deg, #4d72ff 0%, #173DED 50%, #8ba4ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 48px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-meta-item .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .hero-divider {
+      width: 100%;
+      max-width: 900px;
+      margin: 60px auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue-line), transparent);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION LAYOUT
+    ═══════════════════════════════════════════════════ */
+    .content-zone {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 5vw, 48px);
+    }
+
+    section {
+      padding: clamp(48px, 7vw, 90px) 0;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION HEADING STYLE
+    ═══════════════════════════════════════════════════ */
+    .section-label {
+      font-size: 0.68rem;
+      font-family: var(--font-head);
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--blue-line);
+    }
+
+    .section-heading {
+      font-family: var(--font-head);
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      margin-bottom: 12px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-heading::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+      transition: width 0.5s ease;
+      border-radius: 2px;
+    }
+
+    .section-heading:hover::after,
+    .section-heading.animated::after { width: 100%; }
+
+    /* ═══════════════════════════════════════════════════
+       QUICK SUMMARY CARDS
+    ═══════════════════════════════════════════════════ */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .summary-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 28px 28px 30px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      cursor: default;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(23,61,237,0.1) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(23, 61, 237, 0.2);
+      border-color: rgba(23, 61, 237, 0.5);
+    }
+
+    .summary-card:hover::before { opacity: 1; }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--blue) 0%, #0a28b0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(23, 61, 237, 0.4);
+      font-size: 1.1rem;
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .card-body {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 18px; right: 22px;
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--blue);
+      opacity: 0.6;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       FULL TERMS SECTIONS
+    ═══════════════════════════════════════════════════ */
+    .terms-block {
+      margin-bottom: 56px;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .terms-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .terms-section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .terms-num {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--blue-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+      flex-shrink: 0;
+      background: var(--blue-dim);
+    }
+
+    .terms-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.01em;
+      position: relative;
+      display: inline-block;
+    }
+
+    .terms-title::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0%; height: 1.5px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+      transition: width 0.4s ease;
+    }
+
+    .terms-section-header:hover .terms-title::after { width: 100%; }
+
+    .terms-body {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+
+    .terms-body p { margin-bottom: 14px; }
+
+    .terms-body ul,
+    .terms-body ol {
+      padding-left: 0;
+      margin: 12px 0 16px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .terms-body li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .terms-body li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10px;
+      width: 6px; height: 1.5px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .terms-body ol { counter-reset: terms-counter; }
+
+    .terms-body ol li {
+      counter-increment: terms-counter;
+      padding-left: 30px;
+    }
+
+    .terms-body ol li::before {
+      content: counter(terms-counter) ".";
+      position: absolute;
+      left: 0; top: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue);
+      background: none;
+      width: auto; height: auto;
+    }
+
+    .terms-body strong { color: var(--off-white); font-weight: 600; }
+
+    /* Sub-clause style */
+    .sub-clause {
+      background: rgba(23, 61, 237, 0.04);
+      border-left: 2px solid var(--blue-line);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 20px;
+      margin: 10px 0;
+    }
+
+    .sub-clause .clause-num {
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+    }
+
+    .sub-clause .clause-sub {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       HIGHLIGHT (matches the highlighted text in the policy)
+    ═══════════════════════════════════════════════════ */
+    .hl {
+      background: #FFE14D;
+      color: #10112b;
+      padding: 0.04em 0.4em;
+      border-radius: 4px;
+      font-weight: 600;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       REFUND TIMELINE TABLE
+    ═══════════════════════════════════════════════════ */
+    .table-wrap { overflow-x: auto; margin: 18px 0 6px; }
+
+    .refund-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 360px;
+    }
+
+    .refund-table th {
+      text-align: left;
+      font-family: var(--font-head);
+      color: var(--white);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .refund-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(23, 61, 237, 0.12);
+      color: var(--muted);
+    }
+
+    .refund-table tr:last-child td { border-bottom: none; }
+
+    /* ═══════════════════════════════════════════════════
+       CONTACT SECTION
+    ═══════════════════════════════════════════════════ */
+    .contact-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: clamp(32px, 5vw, 56px) clamp(28px, 5vw, 56px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(23, 61, 237, 0.12);
+    }
+
+    .contact-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 20px; right: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 28px;
+      margin-top: 36px;
+    }
+
+    .contact-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .contact-item .c-label {
+      font-size: 0.66rem;
+      font-family: var(--font-head);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .contact-item .c-value {
+      font-size: 0.92rem;
+      color: var(--white);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .contact-item a.c-value:hover {
+      color: #7b9aff;
+      transition: color 0.2s;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       ACKNOWLEDGEMENT BANNER
+    ═══════════════════════════════════════════════════ */
+    .ack-banner {
+      margin-top: 48px;
+      padding: 24px 28px;
+      background: rgba(23,61,237,0.1);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ack-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(23,61,237,0.5);
+      font-size: 1rem;
+    }
+
+    .ack-text {
+      font-size: 0.86rem;
+      color: var(--off-white);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       GRADIENT DIVIDER
+    ═══════════════════════════════════════════════════ */
+    .grad-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue-line), transparent);
+      margin: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════ */
+    footer {
+      position: relative;
+      z-index: 1;
+      background: rgba(0, 0, 20, 0.85);
+      border-top: 1px solid var(--glass-border);
+      padding: clamp(40px, 6vw, 70px) clamp(20px, 6vw, 80px) clamp(28px, 4vw, 48px);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+      align-items: start;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-wrap: wrap;
+    }
+
+    .footer-brand .logo-text {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .footer-brand .logo-sub {
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .footer-brand p {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 340px;
+      line-height: 1.7;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .footer-links a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 28px;
+    }
+
+    .footer-copy {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .footer-legal-badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+      font-family: var(--font-head);
+      font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       BACK TO TOP
+    ═══════════════════════════════════════════════════ */
+    .back-top {
+      position: fixed;
+      bottom: 32px; right: 28px;
+      z-index: 999;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 24px rgba(23,61,237,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .back-top.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .back-top:hover { transform: translateY(-4px); }
+
+    /* ═══════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-links { text-align: left; }
+      .nav-links { display: none; }
+      .hero-meta { gap: 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .terms-section-header { flex-wrap: wrap; }
+    }
+
+    /* ═══════════════════════════════════════════════════
+       FADE-IN ANIMATION
+    ═══════════════════════════════════════════════════ */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background canvas -->
+<div class="bg-canvas" aria-hidden="true"></div>
+
+<!-- ───────── NAVBAR ───────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-brand">
+    <span class="brand-name">ZIYAM</span>
+    <span class="brand-sub">by Eightlines Fleet</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#policy">Policy</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-badge">Legal Document</div>
+</nav>
+
+<!-- ───────── PAGE WRAP ───────── -->
+<main class="page-wrap">
+
+  <!-- ───── HERO ───── -->
+  <header class="hero">
+    <div class="hero-eyebrow">Customer Policy</div>
+    <h1 class="hero-title">
+      Refund &amp; <span class="accent-text">Cancellation</span> Policy
+    </h1>
+    <p class="hero-subtitle">
+      Policy governing all bookings, rentals, cancellations, refunds, security deposits, and related transactions provided by Eightlines Fleet Private Limited.
+    </p>
+    <div class="hero-meta">
+      <span class="hero-meta-item"><span class="dot"></span>Eightlines Fleet Pvt. Ltd.</span>
+      <span class="hero-meta-item"><span class="dot"></span>Bengaluru, Karnataka</span>
+      <span class="hero-meta-item"><span class="dot"></span>Effective — 04 June 2026</span>
+      <span class="hero-meta-item"><span class="dot"></span>Governed by Laws of India</span>
+    </div>
+    <div class="hero-divider"></div>
+  </header>
+
+  <!-- ───── QUICK SUMMARY CARDS ───── -->
+  <section id="summary" aria-labelledby="summary-heading">
+    <div class="content-zone">
+      <div class="section-label fade-in">At a Glance</div>
+      <h2 class="section-heading fade-in" id="summary-heading">Quick Summary</h2>
+      <p class="fade-in" style="font-size:0.88rem;color:var(--muted);max-width:600px;margin-top:8px;margin-bottom:4px;">
+        Key provisions at a glance. For complete and binding terms, refer to the full clauses below.
+      </p>
+      <div class="summary-grid">
+
+        <article class="summary-card fade-in">
+          <span class="card-num">01</span>
+          <div class="card-icon">🕒</div>
+          <h3 class="card-title">Free Cancellation Window</h3>
+          <p class="card-body">Cancel more than 24 hours before trip start for a 100% refund, less convenience fees, gateway charges, and government taxes already remitted.</p>
+        </article>
+
+        <article class="summary-card fade-in">
+          <span class="card-num">02</span>
+          <div class="card-icon">📉</div>
+          <h3 class="card-title">Tiered Charges</h3>
+          <p class="card-body">Cancelling within 24 hours: up to 25% retained. Within 6 hours: up to 50% retained. After scheduled trip start: no refund.</p>
+        </article>
+
+        <article class="summary-card fade-in">
+          <span class="card-num">03</span>
+          <div class="card-icon">🚫</div>
+          <h3 class="card-title">No-Show</h3>
+          <p class="card-body">Failure to collect the vehicle, present documents, complete verification, or stay reachable leads to automatic cancellation with no refund.</p>
+        </article>
+
+        <article class="summary-card fade-in">
+          <span class="card-num">04</span>
+          <div class="card-icon">🏢</div>
+          <h3 class="card-title">Company Cancellations</h3>
+          <p class="card-body">If we cancel solely for reasons attributable to the Company, you receive a full refund of amounts paid with no cancellation fee.</p>
+        </article>
+
+        <article class="summary-card fade-in">
+          <span class="card-num">05</span>
+          <div class="card-icon">💰</div>
+          <h3 class="card-title">Security Deposit</h3>
+          <p class="card-body">Refundable deposits are processed within 7–21 business days after trip completion, subject to inspection and lawful deductions.</p>
+        </article>
+
+        <article class="summary-card fade-in">
+          <span class="card-num">06</span>
+          <div class="card-icon">⏱️</div>
+          <h3 class="card-title">Refund Timelines</h3>
+          <p class="card-body">Approved refunds are processed in 3–15 business days depending on payment method, to the original source, per RBI guidelines.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="grad-divider"></div>
+
+  <!-- ───── FULL POLICY SECTIONS ───── -->
+  <section id="policy" aria-labelledby="policy-heading">
+    <div class="content-zone">
+      <div class="section-label fade-in">Complete Policy</div>
+      <h2 class="section-heading fade-in" id="policy-heading">Refund &amp; Cancellation Policy</h2>
+      <p class="fade-in" style="font-size:0.88rem;color:var(--muted);max-width:700px;margin-top:8px;margin-bottom:24px;line-height:1.8;">
+        This Refund &amp; Cancellation Policy sets out the terms governing cancellations, refunds, security deposits, and related transactions for services provided by <strong>Eightlines Fleet Private Limited</strong>. Please read it together with the Company's Terms of Use, Privacy Policy, Rental Agreement, and Subscription Terms.
+      </p>
+
+      <div class="sub-clause fade-in" style="margin-bottom:48px;">
+        <p><strong>Eightlines Fleet Private Limited</strong> (8-LINESGROUPINC)<br>15th Cross Road, Popular Colony, Mangammanapalya, Bengaluru, Karnataka – 560068</p>
+        <p style="margin-top:6px;margin-bottom:0;"><strong>Effective Date:</strong> 04 June 2026</p>
+      </div>
+
+      <!-- 1. INTRODUCTION -->
+      <div class="terms-block" id="p1">
+        <div class="terms-section-header">
+          <div class="terms-num">01</div>
+          <h3 class="terms-title">Introduction</h3>
+        </div>
+        <div class="terms-body">
+          <p>This Refund &amp; Cancellation Policy ("Policy") governs all bookings, rentals, subscriptions, memberships, security deposits, payments, refunds, modifications, cancellations, and related transactions made through the website, mobile application, customer support channels, or any other platform operated by <strong>EIGHTLINES FLEET PRIVATE LIMITED</strong> ("Company", "8-LINESGROUPINC", "we", "our", or "us").</p>
+          <p>By making a booking, renting a vehicle, subscribing to any plan, or availing any service offered by the Company, the user ("User", "Customer", "Renter", "You") agrees to be bound by this Policy.</p>
+          <p>This Policy shall be read together with the Company's Terms of Use, Privacy Policy, Rental Agreement, Subscription Terms, and any other applicable policies.</p>
+        </div>
+      </div>
+
+      <!-- 2. GENERAL PRINCIPLES -->
+      <div class="terms-block" id="p2">
+        <div class="terms-section-header">
+          <div class="terms-num">02</div>
+          <h3 class="terms-title">General Principles</h3>
+        </div>
+        <div class="terms-body">
+          <div class="sub-clause">
+            <div class="clause-num">2.1</div>
+            <p>All cancellation and refund requests shall be governed by the timelines, conditions, and deductions specified herein.</p>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">2.2</div>
+            <p>Refund eligibility shall depend on factors including but not limited to:</p>
+            <ul>
+              <li>Time remaining before scheduled trip start;</li>
+              <li>Vehicle allocation status;</li>
+              <li>Whether the trip has commenced;</li>
+              <li>Nature of the cancellation;</li>
+              <li>User's compliance with Company policies;</li>
+              <li>Damage, violations, penalties, or outstanding dues.</li>
+            </ul>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">2.3</div>
+            <p>Refunds shall not be available where expressly prohibited under this Policy or applicable law.</p>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">2.4</div>
+            <p>The Company reserves the right to reject any refund request involving fraud, abuse, misuse of services, chargeback abuse, identity fraud, policy violations, or unlawful conduct.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. USER-INITIATED CANCELLATIONS -->
+      <div class="terms-block" id="p3">
+        <div class="terms-section-header">
+          <div class="terms-num">03</div>
+          <h3 class="terms-title">User-Initiated Cancellations</h3>
+        </div>
+        <div class="terms-body">
+          <div class="sub-clause">
+            <div class="clause-num">3.1</div>
+            <p class="clause-sub">Cancellation More Than <span class="hl">24 Hours Before Trip Start</span></p>
+            <p>If the User cancels the booking more than <span class="hl">twenty-four (24) hours</span> before the scheduled trip start time:</p>
+            <ul>
+              <li>100% of the booking amount shall be refunded;</li>
+              <li>Convenience fees, payment gateway charges, platform fees, and government taxes already remitted may be deducted where applicable.</li>
+            </ul>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">3.2</div>
+            <p class="clause-sub">Cancellation Between 6 and 24 Hours Before Trip Start</p>
+            <p>If the User cancels the booking between <span class="hl">six (6) hours and twenty-four (24) hours</span> before the scheduled trip start time:</p>
+            <ul>
+              <li>Up to <span class="hl">25%</span> of the booking amount may be retained as cancellation charges;</li>
+              <li>Remaining amount shall be refunded.</li>
+            </ul>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">3.3</div>
+            <p class="clause-sub">Cancellation <span class="hl">Within 6 Hours</span> Before Trip Start</p>
+            <p>If cancellation occurs <span class="hl">within six (6) hours</span> before the scheduled trip start:</p>
+            <ul>
+              <li>Up to 50% of the booking amount may be retained as cancellation charges;</li>
+              <li>Remaining amount shall be refunded.</li>
+            </ul>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">3.4</div>
+            <p class="clause-sub">Cancellation After Scheduled Trip Start</p>
+            <p>Where the User cancels after the scheduled trip commencement time:</p>
+            <ul>
+              <li>No refund shall be payable;</li>
+              <li>Entire booking amount may be forfeited.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. NO-SHOW POLICY -->
+      <div class="terms-block" id="p4">
+        <div class="terms-section-header">
+          <div class="terms-num">04</div>
+          <h3 class="terms-title">No-Show Policy</h3>
+        </div>
+        <div class="terms-body">
+          <p>A User shall be deemed a "No-Show" if:</p>
+          <ul>
+            <li>The User fails to collect the vehicle within the designated pickup period;</li>
+            <li>Required documents are not presented;</li>
+            <li>Verification requirements are not completed;</li>
+            <li>The User becomes unreachable.</li>
+          </ul>
+          <p>In such cases:</p>
+          <ul>
+            <li>The booking may be automatically cancelled;</li>
+            <li>No refund shall be payable.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5. COMPANY-INITIATED CANCELLATIONS -->
+      <div class="terms-block" id="p5">
+        <div class="terms-section-header">
+          <div class="terms-num">05</div>
+          <h3 class="terms-title">Company-Initiated Cancellations</h3>
+        </div>
+        <div class="terms-body">
+          <p>The Company may cancel a booking due to:</p>
+          <ul>
+            <li>Vehicle unavailability;</li>
+            <li>Operational constraints;</li>
+            <li>Safety concerns;</li>
+            <li>Fraud detection;</li>
+            <li>Force majeure events;</li>
+            <li>Regulatory restrictions;</li>
+            <li>Verification failure.</li>
+          </ul>
+          <p>Where cancellation occurs solely due to reasons attributable to the Company:</p>
+          <ul>
+            <li>The User shall receive a full refund of amounts actually paid;</li>
+            <li>No cancellation fee shall be charged.</li>
+          </ul>
+          <p>This clause shall not apply where cancellation results from User misconduct, documentation deficiencies, or policy violations.</p>
+        </div>
+      </div>
+
+      <!-- 6. BOOKING MODIFICATIONS -->
+      <div class="terms-block" id="p6">
+        <div class="terms-section-header">
+          <div class="terms-num">06</div>
+          <h3 class="terms-title">Booking Modifications</h3>
+        </div>
+        <div class="terms-body">
+          <p>Subject to availability, Users may request modifications including:</p>
+          <ul>
+            <li>Trip extension;</li>
+            <li>Trip reduction;</li>
+            <li>Pickup changes;</li>
+            <li>Vehicle changes.</li>
+          </ul>
+          <p>The Company may levy applicable modification charges.</p>
+          <p>Any difference in rental charges shall be adjusted accordingly.</p>
+        </div>
+      </div>
+
+      <!-- 7. EARLY RETURN OF VEHICLE -->
+      <div class="terms-block" id="p7">
+        <div class="terms-section-header">
+          <div class="terms-num">07</div>
+          <h3 class="terms-title">Early Return of Vehicle</h3>
+        </div>
+        <div class="terms-body">
+          <p>Where a User voluntarily returns a vehicle before expiry of the booked rental period:</p>
+          <ul>
+            <li>No refund shall be payable for unused rental duration;</li>
+            <li>Exceptions may be granted solely at the Company's discretion.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 8. FAILURE TO COLLECT VEHICLE -->
+      <div class="terms-block" id="p8">
+        <div class="terms-section-header">
+          <div class="terms-num">08</div>
+          <h3 class="terms-title">Failure to Collect Vehicle</h3>
+        </div>
+        <div class="terms-body">
+          <p>If the User fails to collect the vehicle despite confirmation:</p>
+          <ul>
+            <li>The Company may release the vehicle for other bookings;</li>
+            <li>Booking charges may be forfeited.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 9. SECURITY DEPOSIT -->
+      <div class="terms-block" id="p9">
+        <div class="terms-section-header">
+          <div class="terms-num">09</div>
+          <h3 class="terms-title">Security Deposit</h3>
+        </div>
+        <div class="terms-body">
+          <div class="sub-clause">
+            <div class="clause-num">9.1</div>
+            <p class="clause-sub">Collection</p>
+            <p>The Company may collect a refundable security deposit prior to commencement of the trip.</p>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">9.2</div>
+            <p class="clause-sub">Deductions</p>
+            <p>The Company may deduct from the security deposit:</p>
+            <ul>
+              <li>Traffic violations;</li>
+              <li>Toll charges;</li>
+              <li>Parking charges;</li>
+              <li>Fuel shortages;</li>
+              <li>Cleaning charges;</li>
+              <li>Damage repair costs;</li>
+              <li>Missing accessories;</li>
+              <li>Late return charges;</li>
+              <li>Recovery expenses;</li>
+              <li>Legal expenses arising from User misconduct.</li>
+            </ul>
+          </div>
+          <div class="sub-clause">
+            <div class="clause-num">9.3</div>
+            <p class="clause-sub">Refund of Deposit</p>
+            <p>Subject to inspection and verification, refundable deposits shall ordinarily be processed <span class="hl">within seven (7) to twenty-one (21)</span> business days after trip completion.</p>
+            <p>The Company may extend this period where:</p>
+            <ul>
+              <li>Traffic challans remain pending;</li>
+              <li>Damage assessments are incomplete;</li>
+              <li>Claims or investigations are ongoing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. REFUNDS FOR FAILED OR DUPLICATE PAYMENTS -->
+      <div class="terms-block" id="p10">
+        <div class="terms-section-header">
+          <div class="terms-num">10</div>
+          <h3 class="terms-title">Refunds for Failed or Duplicate Payments</h3>
+        </div>
+        <div class="terms-body">
+          <p>If:</p>
+          <ul>
+            <li>Payment is deducted but booking is not confirmed;</li>
+            <li>Duplicate payments occur;</li>
+            <li>Technical errors result in excess payment;</li>
+          </ul>
+          <p>the Company shall verify the transaction and process eligible refunds.</p>
+          <p>Refund processing may require submission of transaction evidence.</p>
+        </div>
+      </div>
+
+      <!-- 11. NON-REFUNDABLE CHARGES -->
+      <div class="terms-block" id="p11">
+        <div class="terms-section-header">
+          <div class="terms-num">11</div>
+          <h3 class="terms-title">Non-Refundable Charges</h3>
+        </div>
+        <div class="terms-body">
+          <p>The following amounts shall generally be non-refundable:</p>
+          <ul>
+            <li>Convenience fees;</li>
+            <li>Platform fees;</li>
+            <li>Verification charges;</li>
+            <li>Documentation charges;</li>
+            <li>Membership fees;</li>
+            <li>Subscription fees already consumed;</li>
+            <li>Government taxes already deposited;</li>
+            <li>Third-party charges;</li>
+            <li>Insurance charges already activated;</li>
+            <li>Late payment charges;</li>
+            <li>Penalties and fines.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 12. SPECIAL EVENT BOOKINGS -->
+      <div class="terms-block" id="p12">
+        <div class="terms-section-header">
+          <div class="terms-num">12</div>
+          <h3 class="terms-title">Special Event Bookings</h3>
+        </div>
+        <div class="terms-body">
+          <p>Bookings made during:</p>
+          <ul>
+            <li>Festivals;</li>
+            <li>Public holidays;</li>
+            <li>Peak demand periods;</li>
+            <li>Promotional campaigns;</li>
+            <li>Long weekends;</li>
+            <li>Special events;</li>
+          </ul>
+          <p>may be subject to stricter cancellation terms disclosed at the time of booking.</p>
+        </div>
+      </div>
+
+      <!-- 13. FORCE MAJEURE -->
+      <div class="terms-block" id="p13">
+        <div class="terms-section-header">
+          <div class="terms-num">13</div>
+          <h3 class="terms-title">Force Majeure</h3>
+        </div>
+        <div class="terms-body">
+          <p>No refund, compensation, damages, or liability shall arise from delays, interruptions, cancellations, or inability to provide services resulting from events beyond the Company's reasonable control, including:</p>
+          <ul>
+            <li>Natural disasters;</li>
+            <li>Floods;</li>
+            <li>Earthquakes;</li>
+            <li>Epidemics;</li>
+            <li>Pandemics;</li>
+            <li>Government restrictions;</li>
+            <li>Civil unrest;</li>
+            <li>Strikes;</li>
+            <li>War;</li>
+            <li>Cyber incidents;</li>
+            <li>Infrastructure failures.</li>
+          </ul>
+          <p>The Company may offer credits, rescheduling options, or partial refunds at its discretion.</p>
+        </div>
+      </div>
+
+      <!-- 14. CHARGEBACKS AND PAYMENT DISPUTES -->
+      <div class="terms-block" id="p14">
+        <div class="terms-section-header">
+          <div class="terms-num">14</div>
+          <h3 class="terms-title">Chargebacks and Payment Disputes</h3>
+        </div>
+        <div class="terms-body">
+          <p>Users shall first contact the Company before initiating a chargeback.</p>
+          <p>If a User initiates a fraudulent or unjustified chargeback:</p>
+          <ul>
+            <li>Account access may be suspended;</li>
+            <li>Future bookings may be restricted;</li>
+            <li>Recovery proceedings may be initiated.</li>
+          </ul>
+          <p>The Company reserves all legal rights regarding disputed transactions.</p>
+        </div>
+      </div>
+
+      <!-- 15. REFUND PROCESSING TIMELINES -->
+      <div class="terms-block" id="p15">
+        <div class="terms-section-header">
+          <div class="terms-num">15</div>
+          <h3 class="terms-title">Refund Processing Timelines</h3>
+        </div>
+        <div class="terms-body">
+          <p>Approved refunds shall generally be processed:</p>
+          <div class="table-wrap">
+            <table class="refund-table">
+              <thead>
+                <tr>
+                  <th>Payment Method</th>
+                  <th>Processing Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="hl">UPI</span></td>
+                  <td><span class="hl">3–7 Business Days</span></td>
+                </tr>
+                <tr>
+                  <td><span class="hl">Debit Card</span></td>
+                  <td><span class="hl">5–10 Business Days</span></td>
+                </tr>
+                <tr>
+                  <td><span class="hl">Credit Card</span></td>
+                  <td><span class="hl">5–15 Business Days</span></td>
+                </tr>
+                <tr>
+                  <td><span class="hl">Net Banking</span></td>
+                  <td><span class="hl">5–10 Business Days</span></td>
+                </tr>
+                <tr>
+                  <td><span class="hl">Wallets</span></td>
+                  <td><span class="hl">3–10 Business Days</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Actual credit timelines may depend upon banking partners and payment service providers.</p>
+          <p>Refunds shall be made to the original payment source wherever feasible and in accordance with RBI guidelines and applicable laws.</p>
+        </div>
+      </div>
+
+      <!-- 16. REFUND REFUSAL -->
+      <div class="terms-block" id="p16">
+        <div class="terms-section-header">
+          <div class="terms-num">16</div>
+          <h3 class="terms-title">Refund Refusal</h3>
+        </div>
+        <div class="terms-body">
+          <p>The Company may refuse refunds where:</p>
+          <ul>
+            <li>False information is provided;</li>
+            <li>Fraudulent activity is detected;</li>
+            <li>User violates rental terms;</li>
+            <li>Vehicle is used unlawfully;</li>
+            <li>Documentation is forged;</li>
+            <li>Claims are unsupported by evidence.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 17. CONSUMER RIGHTS -->
+      <div class="terms-block" id="p17">
+        <div class="terms-section-header">
+          <div class="terms-num">17</div>
+          <h3 class="terms-title">Consumer Rights</h3>
+        </div>
+        <div class="terms-body">
+          <p>Nothing contained in this Policy shall restrict, waive, or limit any rights available to consumers under applicable law, including the Consumer Protection Act, 2019, Consumer Protection (E-Commerce) Rules, 2020, and other applicable legislation.</p>
+        </div>
+      </div>
+
+      <!-- 18. GRIEVANCE REDRESSAL -->
+      <div class="terms-block" id="p18">
+        <div class="terms-section-header">
+          <div class="terms-num">18</div>
+          <h3 class="terms-title">Grievance Redressal</h3>
+        </div>
+        <div class="terms-body">
+          <p>Users may submit complaints, cancellation requests, or refund queries to:</p>
+          <div class="sub-clause">
+            <div class="clause-sub">Grievance Officer</div>
+            <p style="margin-bottom:6px;"><strong>EIGHTLINES FLEET PRIVATE LIMITED</strong><br>15th Cross Road, Popular Colony, Mangammanapalya, Bengaluru, Karnataka – 560068</p>
+            <p style="margin-bottom:0;">Email: <a href="mailto:eightlinesfleet@gmail.com" style="color:#7b9aff;">eightlinesfleet@gmail.com</a><br>Phone: <a href="tel:+916363617864" style="color:#7b9aff;">+91 63636 17864</a></p>
+          </div>
+          <p>The Company shall endeavour to acknowledge grievances within forty-eight (48) hours and resolve them within timelines prescribed under applicable law.</p>
+        </div>
+      </div>
+
+      <!-- 19. AMENDMENTS -->
+      <div class="terms-block" id="p19">
+        <div class="terms-section-header">
+          <div class="terms-num">19</div>
+          <h3 class="terms-title">Amendments</h3>
+        </div>
+        <div class="terms-body">
+          <p>The Company reserves the right to modify, amend, update, or replace this Policy at any time without prior notice. Updated versions shall become effective upon publication on the Company's platform.</p>
+        </div>
+      </div>
+
+      <!-- 20. GOVERNING LAW AND JURISDICTION -->
+      <div class="terms-block" id="p20">
+        <div class="terms-section-header">
+          <div class="terms-num">20</div>
+          <h3 class="terms-title">Governing Law and Jurisdiction</h3>
+        </div>
+        <div class="terms-body">
+          <p>This Policy shall be governed by and construed in accordance with the laws of India.</p>
+          <p>Subject to applicable consumer laws, courts and tribunals located in <strong>Bengaluru, Karnataka</strong> shall have exclusive jurisdiction over disputes arising from or relating to this Policy.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="grad-divider"></div>
+
+  <!-- ───── CONTACT SECTION ───── -->
+  <section id="contact" aria-labelledby="contact-heading">
+    <div class="content-zone">
+      <div class="section-label fade-in">Reach Out</div>
+      <h2 class="section-heading fade-in" id="contact-heading">Contact Us</h2>
+      <p class="fade-in" style="font-size:0.88rem;color:var(--muted);max-width:540px;margin-top:8px;margin-bottom:36px;">
+        For any cancellation requests, refund queries, or complaints related to this Policy, reach us through the details below.
+      </p>
+
+      <div class="contact-card fade-in">
+        <h3 style="font-family:var(--font-head);font-size:1.2rem;font-weight:700;color:var(--white);letter-spacing:0.04em;">
+          Eightlines Fleet Private Limited
+        </h3>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;letter-spacing:0.06em;">ZIYAM Mobility Services</p>
+
+        <div class="contact-grid">
+          <div class="contact-item">
+            <span class="c-label">Email</span>
+            <a href="mailto:eightlinesfleet@gmail.com" class="c-value">eightlinesfleet@gmail.com</a>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Phone</span>
+            <a href="tel:+916363617864" class="c-value">+91 63636 17864</a>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Registered Address</span>
+            <span class="c-value">15th Cross Road, Popular Colony,<br>Mangammanapalya,<br>Bengaluru, Karnataka – 560068</span>
+          </div>
+          <div class="contact-item">
+            <span class="c-label">Jurisdiction</span>
+            <span class="c-value">Courts at Bengaluru, Karnataka<br>Laws of India</span>
+          </div>
+        </div>
+
+        <div class="ack-banner">
+          <div class="ack-icon">✓</div>
+          <p class="ack-text">
+            By making a booking, renting a vehicle, or availing any service, the User acknowledges that they have <strong>read, understood, and agreed</strong> to this Refund &amp; Cancellation Policy in its entirety.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ───── FOOTER ───── -->
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo-text">ZIYAM</div>
+        <div class="logo-sub">by Eightlines Fleet</div>
+        <p>Premium technology-enabled self-drive vehicle rental and mobility platform. Engineered for the modern driver. Headquartered in Bengaluru, India.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#summary">Quick Summary</a>
+        <a href="#policy">Full Policy</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2024 Eightlines Fleet Private Limited. All rights reserved.</p>
+      <span class="footer-legal-badge">CIN — Companies Act, 2013</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+  /* ── INTERSECTION OBSERVER: fade-in + policy blocks ── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in, .terms-block').forEach(el => io.observe(el));
+
+  /* ── SECTION HEADING UNDERLINE ── */
+  document.querySelectorAll('.section-heading').forEach(h => {
+    const hIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { h.classList.add('animated'); hIo.disconnect(); }
+    }, { threshold: 0.5 });
+    hIo.observe(h);
+  });
+
+  /* ── BACK TO TOP ── */
+  const btn = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('show', window.scrollY > 500);
+  });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* ── NAVBAR OPACITY ON SCROLL ── */
+  const nav = document.querySelector('.navbar');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(0,0,20,0.95)'
+      : 'rgba(0,0,41,0.72)';
+  });
+</script>
+</body>
+</html>
