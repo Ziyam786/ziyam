@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Lease Agreement Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #0a0a0a;
+  --white: #fafafa;
+  --off: #f2f0eb;
+  --gold: #c9a84c;
+  --gold-light: #e8d28a;
+  --gold-dark: #8a6b1f;
+  --muted: #6b6660;
+  --border: #d4d0c8;
+  --danger: #c0392b;
+  --success: #1a7a4a;
+  --card-bg: #ffffff;
+  --input-bg: #fdfcfa;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --header-h: 56px;
+  --tab-h: 50px;
+  --footer-h: 80px;
+}
+
+html, body {
+  font-family: 'Sora', sans-serif;
+  background: var(--off);
+  color: var(--black);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--black);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; }
+
+.logo-badge {
+  background: var(--gold);
+  color: var(--black);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+
+.logo-name {
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.dot-live {
+  width: 7px; height: 7px;
+  background: #2ecc71;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── TAB BAR (mobile) ── */
+.tab-bar {
+  display: none;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 150;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  height: var(--tab-h);
+}
+
+.tab-bar button {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tab-bar button.active {
+  color: var(--black);
+  border-bottom-color: var(--gold);
+}
+
+/* ── DESKTOP LAYOUT ── */
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* ── PANELS ── */
+.form-panel {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+}
+
+.doc-panel {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.panel-head {
+  background: var(--black);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-head h2 {
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.panel-head .ml { margin-left: auto; }
+
+.doc-panel-head {
+  background: var(--off);
+  border-bottom: 1px solid var(--border);
+  padding: 0.875rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-panel-head h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.doc-status {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #f0f0f0;
+  color: #999;
+}
+
+.doc-status.ready { background: #e8f5ee; color: var(--success); }
+
+/* ── FORM ── */
+.form-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+}
+
+.section-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gold-light);
+  margin-bottom: 0.5rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-row.single { grid-template-columns: 1fr; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field label .req { color: var(--danger); margin-left: 2px; }
+
+.field input,
+.field select {
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--black);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 46px;
+}
+
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6660' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+}
+
+.field input.mono {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.field select.mono {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.id-row { display: flex; gap: 8px; }
+.id-row input { flex: 1; }
+
+.btn-auto {
+  padding: 11px 13px;
+  background: var(--off);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  min-height: 46px;
+}
+
+.btn-auto:hover { background: var(--gold-light); border-color: var(--gold); color: var(--gold-dark); }
+
+.duration-chip {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: #e8f5ee;
+  border: 1px solid #a8d5ba;
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.duration-chip.visible { display: flex; }
+
+.error-banner {
+  display: none;
+  background: #fdf0f0;
+  border: 1px solid #f5c0c0;
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--danger);
+  font-weight: 500;
+  margin: 0 1.25rem 0.75rem;
+}
+
+.error-banner.visible { display: block; }
+
+.btn-generate {
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--black);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s, transform 0.1s;
+  min-height: 50px;
+}
+
+.btn-generate:hover { background: #1f1f1f; }
+.btn-generate:active { transform: scale(0.98); }
+
+.btn-preview {
+  width: 100%;
+  padding: 12px 20px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-height: 46px;
+}
+
+.btn-preview:hover { border-color: var(--gold); color: var(--gold-dark); background: #fffdf4; }
+
+/* ── MOBILE STICKY BOTTOM BAR ── */
+.mobile-action-bar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  padding: 12px 1rem;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 200;
+  gap: 8px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+  max-width: 420px;
+}
+
+@media (min-width: 769px) {
+  .mobile-action-bar {
+    left: auto;
+    right: calc((100vw - 1160px) / 2 + 1.5rem);
+    width: 420px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* ── DOC PREVIEW ── */
+.doc-preview-area {
+  padding: 1.75rem 2rem;
+  min-height: 400px;
+}
+
+.doc-placeholder {
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.doc-placeholder svg { opacity: 0.25; }
+.doc-placeholder p { font-size: 13px; color: #bbb; }
+
+/* ── AGREEMENT DOC ── */
+.agreement-doc {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: #111;
+}
+
+.agreement-doc .doc-header {
+  text-align: center;
+  border-bottom: 2px solid #111;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.agreement-doc .company-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.agreement-doc .company-sub {
+  font-family: 'Sora', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #666;
+  margin-top: 2px;
+}
+
+.agreement-doc .doc-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-top: 10px;
+}
+
+.agreement-doc .intro-block {
+  font-style: italic;
+  color: #444;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+
+.agreement-doc .effective-block {
+  text-align: center;
+  background: #f8f5ef;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 13px;
+}
+
+.agreement-doc .parties-block {
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-left: 3px solid #c9a84c;
+  background: #fffdf6;
+}
+
+.agreement-doc .party-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.agreement-doc .party-name { font-size: 15px; font-weight: 600; }
+.agreement-doc .party-role { font-style: italic; color: #555; font-size: 12px; }
+.agreement-doc .party-line { margin-bottom: 10px; }
+
+.agreement-doc .whereas-block p {
+  margin-bottom: 6px;
+  padding-left: 20px;
+  position: relative;
+}
+
+.agreement-doc .clause { margin-bottom: 14px; }
+
+.agreement-doc .clause-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+.agreement-doc .clause ul { list-style: none; padding: 0; }
+
+.agreement-doc .clause ul li {
+  padding: 3px 0 3px 16px;
+  position: relative;
+  font-size: 12px;
+}
+
+.agreement-doc .clause ul li::before {
+  content: '●';
+  position: absolute;
+  left: 0;
+  font-size: 6px;
+  top: 7px;
+  color: #c9a84c;
+}
+
+.agreement-doc .penalty-box {
+  background: #fff5f5;
+  border: 1px solid #f5c0c0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: #c0392b;
+  font-weight: 500;
+}
+
+.agreement-doc .penalty-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin: 10px 0;
+}
+
+.agreement-doc .penalty-table th {
+  background: #f2f0eb;
+  padding: 7px 10px;
+  text-align: left;
+  font-family: 'Sora', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #555;
+  border: 1px solid #ddd;
+}
+
+.agreement-doc .penalty-table td {
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.agreement-doc .penalty-table tr:nth-child(even) td { background: #fafaf8; }
+
+.agreement-doc .category-row td {
+  background: #f8f5ef !important;
+  font-weight: 600;
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.agreement-doc .signature-block {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.agreement-doc .sig-side { border-top: 1.5px solid #111; padding-top: 8px; }
+
+.agreement-doc .sig-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.agreement-doc .sig-name { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.agreement-doc .sig-detail { font-size: 11.5px; color: #666; margin-top: 2px; }
+
+.agreement-doc .field-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+.agreement-doc .field-table td { padding: 8px 14px; border: 1px solid #ddd; }
+
+.agreement-doc .field-table td:first-child {
+  font-family: 'Sora', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #888;
+  background: #f8f5ef;
+  width: 35%;
+}
+
+.agreement-doc .field-table td:last-child {
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.highlight-val {
+  background: #fffbe6;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════
+   MOBILE STYLES
+══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  .tab-bar {
+    display: flex;
+  }
+
+  .page {
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 0;
+    max-width: 100%;
+  }
+
+  /* panels switch visibility via tabs */
+  .form-panel {
+    display: block;
+    position: static;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom));
+  }
+
+  /* Extra bottom space inside form-body so content clears sticky bar */
+  .form-body {
+    padding-bottom: 1rem;
+  }
+
+  .form-panel.hidden { display: none; }
+
+  .doc-panel {
+    display: none;
+    border-radius: 0;
+    border: none;
+  }
+
+  .doc-panel.visible { display: block; }
+
+  /* hide desktop panel headers on mobile */
+  .panel-head { display: none; }
+
+  .form-body {
+    padding: 1rem;
+    gap: 1rem;
+    /* no max-height on mobile — natural scroll */
+  }
+
+  /* stack 2-col rows on mobile */
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* but keep title + select in a row */
+  .field-row.keep-row {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+  }
+
+  .field input,
+  .field select {
+    font-size: 16px; /* prevents iOS zoom */
+    min-height: 50px;
+    padding: 12px 14px;
+  }
+
+  .field select {
+    padding-right: 40px;
+  }
+
+  .field input.mono {
+    font-size: 14px;
+  }
+
+  .field select.mono {
+    font-size: 14px;
+  }
+
+  .field label {
+    font-size: 11px;
+  }
+
+  .btn-auto {
+    min-height: 50px;
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+
+  /* hide desktop footer, show mobile bar */
+  .form-footer { display: none !important; }
+
+  .mobile-action-bar {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  .btn-generate {
+    min-height: 52px;
+    font-size: 14px;
+  }
+
+  .btn-preview {
+    min-height: 46px;
+    font-size: 13px;
+  }
+
+  .doc-preview-area {
+    padding: 1.25rem 1rem;
+    padding-bottom: calc(var(--footer-h) + 1rem);
+  }
+
+  .doc-panel-head { display: none; }
+
+  /* make penalty table scroll on mobile */
+  .penalty-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 10px -1rem;
+    padding: 0 1rem;
+  }
+
+  .agreement-doc .penalty-table {
+    min-width: 480px;
+  }
+
+  .agreement-doc .signature-block {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .agreement-doc .company-name {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+
+  .error-banner {
+    margin: 0 1rem 0.75rem;
+  }
+}
+
+/* ── PRINT ── */
+@media print {
+  body { background: white !important; }
+  .site-header, .tab-bar, .form-panel, .mobile-action-bar { display: none !important; }
+  .page { display: block !important; padding: 0 !important; max-width: 100% !important; }
+  .doc-panel { display: block !important; border: none !important; border-radius: 0 !important; }
+  .doc-panel-head { display: none !important; }
+  .doc-preview-area { padding: 0 !important; }
+  /* A4 compact — fits in 3-4 pages max */
+  .agreement-doc { font-size: 9.5px !important; line-height: 1.55 !important; }
+  .agreement-doc .doc-header { padding-bottom: 8px !important; margin-bottom: 10px !important; }
+  .agreement-doc .company-sub { font-size: 7px !important; }
+  .agreement-doc .doc-title { font-size: 13px !important; margin-top: 6px !important; }
+  .agreement-doc .intro-block { font-size: 8.5px !important; margin-bottom: 8px !important; }
+  .agreement-doc .effective-block { padding: 7px 12px !important; margin: 8px 0 !important; font-size: 9.5px !important; }
+  .agreement-doc .effective-block strong { font-size: 10px !important; }
+  .agreement-doc .parties-block { padding: 8px 12px !important; margin: 8px 0 !important; }
+  .agreement-doc .party-name { font-size: 11px !important; }
+  .agreement-doc .party-role { font-size: 8.5px !important; }
+  .agreement-doc .party-label { font-size: 7.5px !important; }
+  .agreement-doc .clause { margin-bottom: 7px !important; }
+  .agreement-doc .clause-title { font-size: 8px !important; padding-bottom: 3px !important; margin-bottom: 4px !important; }
+  .agreement-doc .clause ul li { font-size: 9px !important; padding: 1px 0 1px 13px !important; }
+  .agreement-doc .penalty-box { padding: 6px 10px !important; font-size: 8.5px !important; margin: 5px 0 !important; }
+  .agreement-doc .penalty-table { font-size: 8px !important; }
+  .agreement-doc .penalty-table th { padding: 4px 7px !important; font-size: 7px !important; }
+  .agreement-doc .penalty-table td { padding: 3px 7px !important; }
+  .agreement-doc .signature-block { margin-top: 14px !important; padding-top: 10px !important; gap: 20px !important; }
+  .agreement-doc .sig-name { font-size: 10px !important; }
+  .agreement-doc .sig-detail { font-size: 8.5px !important; }
+  .agreement-doc .sig-label { font-size: 7px !important; }
+  .agreement-doc .field-table { margin-top: 10px !important; font-size: 8.5px !important; }
+  .agreement-doc .field-table td { padding: 4px 10px !important; }
+  .agreement-doc .whereas-block p { margin-bottom: 3px !important; }
+  .agreement-doc .party-line { margin-bottom: 6px !important; }
+  .penalty-table-wrap { overflow: visible !important; }
+  .agreement-doc .penalty-table { min-width: unset !important; }
+  p[style] { margin-bottom: 6px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-badge">8LF</div>
+    
+  </div>
+  <div class="dot-live" title="Live"></div>
+</header>
+
+<!-- MOBILE TAB BAR -->
+<div class="tab-bar" id="tabBar">
+  <button class="active" id="tabForm" onclick="switchTab('form')">📋 Fill Details</button>
+  <button id="tabDoc" onclick="switchTab('doc')">📄 Preview</button>
+</div>
+
+<main class="page">
+
+  <!-- FORM PANEL -->
+  <div class="form-panel" id="formPanel">
+    <div class="panel-head">
+      <h2>Fill Booking Details</h2>
+      <div class="dot-live ml"></div>
+    </div>
+
+    <div class="form-body">
+
+      <!-- GUEST -->
+      <div>
+        <div class="section-title">Guest / Lessee</div>
+        <div class="field-row single" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="guest_name" placeholder="e.g. CUSTOMER NAME"
+              oninput="this.value=this.value.toUpperCase(); liveUpdate()" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="guest_phone" placeholder="+91 9876543210" oninput="liveUpdate()" />
+          </div>
+          <div class="field">
+            <label>Title</label>
+            <select id="guest_title" onchange="liveUpdate()">
+              <option value="Mr.">Mr.</option>
+              <option value="Ms.">Ms.</option>
+              <option value="Mrs.">Mrs.</option>
+              <option value="Dr.">Dr.</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKING -->
+      <div>
+        <div class="section-title">Booking Details</div>
+        <div class="field-row single" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Booking ID <span class="req">*</span></label>
+            <input type="text" id="booking_id" class="mono" placeholder="XXXXXXXXX" oninput="liveUpdate()" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Start Date &amp; Time <span class="req">*</span></label>
+            <input type="datetime-local" id="start_dt" onchange="calcDuration(); liveUpdate()" />
+          </div>
+          <div class="field">
+            <label>End Date &amp; Time <span class="req">*</span></label>
+            <input type="datetime-local" id="end_dt" onchange="calcDuration(); liveUpdate()" />
+          </div>
+        </div>
+        <div class="duration-chip" id="durationChip">
+          ⏱ Duration: <strong id="durationText">—</strong>
+        </div>
+      </div>
+
+      <!-- VEHICLE -->
+      <div>
+        <div class="section-title">Vehicle Details</div>
+        <div class="field-row single" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Select Car No. <span class="req">*</span></label>
+            <select id="vehicle_reg" class="mono" onchange="onCarSelect(); liveUpdate()">
+              <option value="">— Select Registration Number —</option>
+              <option value="KA01ND2123">KA01ND2123</option>
+              <option value="KA01NE4821">KA01NE4821</option>
+              <option value="KA01NF4915">KA01NF4915</option>
+              <option value="KA01NF4916">KA01NF4916</option>
+              <option value="KA01NF8142">KA01NF8142</option>
+              <option value="KA04ND5967">KA04ND5967</option>
+              <option value="KA05NQ9352">KA05NQ9352</option>
+              <option value="KA51MY4391">KA51MY4391</option>
+              <option value="KA51MY6448">KA51MY6448</option>
+              <option value="KA51MY6449">KA51MY6449</option>
+              <option value="KA51MY6450">KA51MY6450</option>
+              <option value="KA51MY9342">KA51MY9342</option>
+              <option value="KA51MY9344">KA51MY9344</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Chassis Number <span class="req">*</span></label>
+            <input type="text" id="chassis_no" class="mono" placeholder="Auto-filled on car select"
+              oninput="this.value=this.value.toUpperCase(); liveUpdate()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENT -->
+      <div>
+        <div class="section-title">Handling Agent</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Agent Name <span class="req">*</span></label>
+            <input type="text" id="agent_name" placeholder="e.g. AGENT NAME"
+              oninput="this.value=this.value.toUpperCase(); liveUpdate()" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form-body -->
+
+    <div class="error-banner" id="errorBanner"></div>
+
+  </div>
+
+  <!-- DOC PANEL -->
+  <div class="doc-panel" id="docPanel">
+    <div class="doc-panel-head">
+      <h3>📄 Agreement Preview</h3>
+      <div class="doc-status" id="docStatus">Waiting for input</div>
+    </div>
+    <div class="doc-preview-area" id="docPreviewArea">
+      <div class="doc-placeholder">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="4" width="36" height="48" rx="3" stroke="#aaa" stroke-width="2"/>
+          <line x1="20" y1="16" x2="44" y2="16" stroke="#aaa" stroke-width="1.5"/>
+          <line x1="20" y1="22" x2="44" y2="22" stroke="#aaa" stroke-width="1.5"/>
+          <line x1="20" y1="28" x2="38" y2="28" stroke="#aaa" stroke-width="1.5"/>
+          <line x1="20" y1="34" x2="44" y2="34" stroke="#aaa" stroke-width="1.5"/>
+          <line x1="20" y1="40" x2="32" y2="40" stroke="#aaa" stroke-width="1.5"/>
+        </svg>
+        <p>Fill the form to preview the agreement</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MOBILE STICKY ACTION BAR -->
+<div class="mobile-action-bar" id="mobileActionBar">
+  <button class="btn-generate" onclick="mobileGenerate()">
+    ⬇ Download Agreement
+  </button>
+  <button class="btn-preview" onclick="mobilePreview()">
+    👁 Preview Agreement
+  </button>
+</div>
+
+<script>
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function fmtDateTime(val) {
+  if (!val) return '—';
+  const d = new Date(val);
+  const day = d.getDate();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const suffix = n => ['th','st','nd','rd'][([11,12,13].includes(n%100)?0:Math.min(n%10,3))]||'th';
+  return `${day}${suffix(day)} ${months[d.getMonth()].toUpperCase()} ${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} ${d.getHours()<12?'AM':'PM'}`;
+}
+
+function fmtDateTimeShort(val) {
+  if (!val) return '—';
+  const d = new Date(val);
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function calcDuration() {
+  const s = document.getElementById('start_dt').value;
+  const e = document.getElementById('end_dt').value;
+  const chip = document.getElementById('durationChip');
+  const txt = document.getElementById('durationText');
+  if (!s || !e) { chip.classList.remove('visible'); return; }
+  const diff = (new Date(e) - new Date(s)) / 3600000;
+  if (diff <= 0) { chip.classList.remove('visible'); return; }
+  const days = Math.floor(diff/24), hrs = Math.round(diff%24);
+  let label = '';
+  if (days > 0) label += days + ' day' + (days>1?'s':'');
+  if (hrs > 0) label += (label?' ':'')+hrs+' hr'+(hrs>1?'s':'');
+  txt.textContent = label;
+  chip.classList.add('visible');
+}
+
+const FLEET = {
+  'KA01ND2123': 'MBHCZCB3SRCE43746',
+  'KA01NE4821': 'MDHFBADD0S3151450',
+  'KA04ND5967': 'MA1NM22NP1R2A63117',
+  'KA51MY4391': 'MZBFB812LSN517917',
+  'KA51MY6448': 'MZBGC814LSN257503',
+  'KA51MY6449': 'MZBGC814LSN256390',
+  'KA01NF4915': 'MA1UN2JV2S2F42136',
+  'KA01NF4916': 'MA1UJ4ZA2S2F43052',
+  'KA51MY6450': 'MZBEP812LSN714793',
+  'KA51MY9342': 'MZBFB812LSN552561',
+  'KA51MY9344': 'MZBEP812LSN717250',
+  'KA05NQ9352': 'MALFG81FLTD066282',
+  'KA01NF8142': 'MALFC81BLSM759957',
+};
+
+function onCarSelect() {
+  const reg = document.getElementById('vehicle_reg').value;
+  const el = document.getElementById('chassis_no');
+  if (reg && FLEET[reg]) {
+    el.value = FLEET[reg];
+    el.style.background = '#f0fdf4';
+    el.style.borderColor = '#4ade80';
+  } else {
+    el.value = '';
+    el.style.background = '';
+    el.style.borderColor = '';
+  }
+}
+
+function getValues() {
+  return {
+    guest_title: document.getElementById('guest_title').value,
+    guest_name: document.getElementById('guest_name').value.trim(),
+    guest_phone: document.getElementById('guest_phone').value.trim(),
+    booking_id: document.getElementById('booking_id').value.trim(),
+    start_dt: document.getElementById('start_dt').value,
+    end_dt: document.getElementById('end_dt').value,
+    vehicle_reg: document.getElementById('vehicle_reg').value.trim(),
+    chassis_no: document.getElementById('chassis_no').value.trim(),
+    agent_name: document.getElementById('agent_name').value.trim(),
+  };
+}
+
+function validate(v) {
+  if (!v.guest_name) return 'Guest name is required.';
+  if (!v.guest_phone) return 'Guest phone number is required.';
+  if (!v.booking_id) return 'Booking ID is required.';
+  if (!v.start_dt) return 'Start date & time is required.';
+  if (!v.end_dt) return 'End date & time is required.';
+  if (new Date(v.end_dt) <= new Date(v.start_dt)) return 'End date must be after start date.';
+  if (!v.vehicle_reg) return 'Please select a vehicle.';
+  if (!v.chassis_no) return 'Chassis number is required.';
+  if (!v.agent_name) return 'Handling agent name is required.';
+  return null;
+}
+
+function buildDoc(v) {
+  const today = new Date();
+  const signDate = `${pad(today.getDate())}-${pad(today.getMonth()+1)}-${today.getFullYear()}`;
+  return `
+<div class="agreement-doc">
+  <div class="doc-header">
+    
+    <div class="company-sub">Vehicle Rental Services — Bengaluru, Karnataka</div>
+    <div class="doc-title">LEASE AGREEMENT FOR CAR SHARING</div>
+  </div>
+  <p class="intro-block">This document is an electronic record in terms of the Information Technology Act, 2000, and rules thereunder as applicable, along with the amended provisions pertaining to electronic records in various statutes. This electronic record is generated by a computer system and does not require physical signatures.</p>
+  <p style="margin-bottom:12px;font-size:12.5px;">This lease agreement between the Host and Guest records the terms and conditions regarding the lease of the vehicle by the Host to the Guest. This lease agreement adheres to the provisions outlined in Section 51 of the Motor Vehicles Act, 1988, recognizing leasing, hire-purchase, and hypothecation of vehicles for personal use.</p>
+  <div class="effective-block">
+    This Lease Agreement for Car Sharing is made and effective from (<strong>"Effective Date"</strong> or the <strong>"Booking Start Date"</strong>)<br/>
+    <strong>${fmtDateTime(v.start_dt)}</strong> to End date <strong>${fmtDateTime(v.end_dt)}</strong><br/>
+    as reflected in the booking details on the App (the "Agreement").
+  </div>
+  <p style="text-align:center;font-size:13px;margin:12px 0;letter-spacing:1px;">— BETWEEN —</p>
+  <div class="parties-block">
+    <div class="party-line">
+      <div class="party-label">Host / Lessor</div>
+      <div class="party-name">Mr. SYED FARDEEN</div>
+      <div class="party-role">(hereinafter referred to as the "Host" or "Lessor"), which expression shall, unless repugnant to the context or meaning thereof, be deemed to include his/her heirs, legal representatives, and permitted assigns, of the ONE PART;</div>
+    </div>
+    <div style="text-align:center;margin:10px 0;font-style:italic;color:#888;">AND</div>
+    <div class="party-line">
+      <div class="party-label">Guest / Lessee</div>
+      <div class="party-name">${v.guest_title} ${v.guest_name}</div>
+      <div class="party-role">(hereinafter referred to as the "Guest" or "Lessee"), which expression shall, unless repugnant to the context or meaning thereof, be deemed to include his/her heirs, legal representatives, and permitted assigns, of the OTHER PART.</div>
+    </div>
+  </div>
+  <p style="margin-bottom:14px;font-size:12.5px;">(The Host and the Guest shall be hereinafter collectively referred to as the "Parties" and individually as the "Party").</p>
+  <div class="clause">
+    <div class="clause-title">WHEREAS</div>
+    <div class="whereas-block">
+      <p><strong>a.</strong> The Host is the sole legal, beneficial, and registered owner of the vehicle bearing registration number <span class="highlight-val">${v.vehicle_reg}</span> with Chassis No. <span class="highlight-val">${v.chassis_no}</span> ("Vehicle").</p>
+      <p style="margin-top:6px;"><strong>b.</strong> The Host has listed the Vehicle for leasing on the Platform (defined below) subject to the terms and conditions specified therein.</p>
+      <p style="margin-top:6px;"><strong>c.</strong> The Guest, a user of the Platform, has placed a request through the Platform/App for the lease of the Vehicle, bearing booking id — <span class="highlight-val">${v.booking_id}</span></p>
+      <p style="margin-top:6px;"><strong>d.</strong> The Lessor is willing to lease the Vehicle to the Guest, subject to the terms and conditions of this Agreement and the policies stipulated upon the Platform.</p>
+    </div>
+  </div>
+  <p style="text-align:center;font-family:'Sora',sans-serif;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin:16px 0;color:#888;">NOW, THEREFORE, IN CONSIDERATION OF THE FOREGOING AND THE COVENANTS AND CONDITIONS CONTAINED HEREIN, THE PARTIES HEREBY AGREE AS FOLLOWS:</p>
+  <div class="clause">
+    <div class="clause-title">1. Definitions and Interpretation</div>
+    <ul>
+      <li><strong>1.1.</strong> "Applicable Laws" means all statutes, including the Motor Vehicles Act, 1988 ("MVA"), and rules made thereunder.</li>
+      <li><strong>1.2.</strong> "Permitted Territory" shall mean the territory of India, excluding Ladakh and foreign countries (Nepal, Bhutan, etc.).</li>
+      <li><strong>1.3.</strong> "Prohibited Use" includes commercial usage, racing, rallying, or usage by any person other than the Lessee.</li>
+    </ul>
+  </div>
+  <div class="clause">
+    <div class="clause-title">2. Grant of Lease and Possession</div>
+    <ul>
+      <li><strong>2.1.</strong> The Lessor hereby grants the Lessee a lease of the Vehicle for the Booking Period defined in the App.</li>
+      <li><strong>2.2.</strong> The Lessee acknowledges that this Agreement constitutes a transfer of possession and control of the Vehicle for the lease period, but not ownership. The Lessor remains the registered owner.</li>
+    </ul>
+  </div>
+  <div class="clause">
+    <div class="clause-title">3. Strict Usage Policy &amp; Unauthorized Drivers</div>
+    <ul>
+      <li><strong>3.1. Personal Use Only:</strong> The Vehicle is strictly for the personal use of the Lessee.</li>
+      <li><strong>3.2. Authorized Driver:</strong> The Vehicle must be driven ONLY by the Lessee named in this Agreement.</li>
+      <li><strong>3.3. Prohibition on Sub-Leasing:</strong> Handing over the vehicle to any third party (friends, family, or unregistered drivers) is strictly prohibited.</li>
+    </ul>
+    <div class="penalty-box">PENALTY CLAUSE: If the Vehicle is found to be driven by anyone other than the Lessee, a non-negotiable penalty of ₹10,000/- (Rupees Ten Thousand Only) shall be levied immediately, and the lease shall be terminated.</div>
+    <p style="font-size:12px;color:#555;margin-top:8px;">The vehicle shall be driven exclusively by the Lessee. Driving by any unauthorized individual or transfer of the vehicle to a third party is strictly prohibited. The Lessee's driver details are verified by Zoom, and the insurance policy is issued based on the verified driver information. In the event of any damage or incident, insurance claims may be denied if the vehicle is operated by a person other than the authorized Lessee.</p>
+  </div>
+  <div class="clause">
+    <div class="clause-title">4. Schedule of Penalties &amp; Liquidated Damages</div>
+    <p style="font-size:12px;margin-bottom:8px;">The Lessee acknowledges that the following amounts are agreed pre-estimates of damages and costs incurred by the Lessor for violations. The Lessee agrees to pay these immediately upon demand:</p>
+    <div class="penalty-table-wrap">
+    <table class="penalty-table">
+      <tr><th>Violation / Damage Category</th><th>Penalty Amount (INR)</th></tr>
+      <tr class="category-row"><td colspan="2">1. Critical Violations</td></tr>
+      <tr><td>Unauthorized Driver / Handover to Third Party</td><td>₹10,000/- + Immediate Termination</td></tr>
+      <tr><td>Tampering with Dashcam or OBD Port (GPS)</td><td>₹12,500/-</td></tr>
+      <tr><td>Loss of or Damage to Vehicle Keys</td><td>₹10,000/- + Lock system cost (up to ₹75,000)</td></tr>
+      <tr><td>Loss of Original Vehicle Documents</td><td>₹10,000/-</td></tr>
+      <tr class="category-row"><td colspan="2">2. Driving Behavior (Telematics Tracked)</td></tr>
+      <tr><td>Overspeeding (Above 100 km/h)</td><td>₹2,500/- per instance</td></tr>
+      <tr><td>Harsh Braking</td><td>₹1,000/- (more than 3 instances per 5KM range)</td></tr>
+      <tr><td>Rapid Acceleration / Rash Driving</td><td>₹2,000/- (more than 3 instances per 5KM range)</td></tr>
+      <tr><td>DUI / Reckless Driving</td><td>100% of all costs + Legal Action</td></tr>
+      <tr class="category-row"><td colspan="2">3. Hygiene &amp; Maintenance</td></tr>
+      <tr><td>Smoking or Alcohol Consumption inside Vehicle</td><td>₹1,250/-</td></tr>
+      <tr><td>Exterior Washing Required (Dirt/Mud)</td><td>₹500/-</td></tr>
+      <tr><td>Interior Cleaning (Spills, Stains, Trash)</td><td>₹700/- to ₹1,500/- (based on severity)</td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="clause">
+    <div class="clause-title">5. Vehicle Integrity &amp; Equipment</div>
+    <ul>
+      <li><strong>5.1. Dashcam &amp; GPS:</strong> The Lessee agrees not to obstruct, unplug, or tamper with the Dashcam or On-Board Diagnostics (OBD) port. Tampering is considered a malicious attempt to hide vehicle misuse and attracts the fine mentioned in Clause 4.</li>
+      <li><strong>5.2. Documents:</strong> The Lessee acknowledges receipt of original or certified copies of the RC, Insurance, and PUC. Loss of these documents attracts the penalty mentioned above.</li>
+    </ul>
+  </div>
+  <div class="clause">
+    <div class="clause-title">6. Insurance &amp; Liability</div>
+    <ul>
+      <li><strong>6.1. Third-Party Liability:</strong> The Lessor maintains insurance strictly for Third-Party Liability as required by the MVA.</li>
+      <li><strong>6.2. Lessee's Liability (Own Damage):</strong> The Lessee is 100% financially liable for:
+        <ul style="margin-top:4px;margin-left:16px;">
+          <li>Any damage to the Vehicle ("Own Damage") during the lease term.</li>
+          <li>Theft of the Vehicle if caused by negligence (e.g., leaving keys in the car).</li>
+          <li>Any claims denied by the insurance company due to the Lessee's intoxication, lack of valid license, or violation of traffic rules.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="clause">
+    <div class="clause-title">7. Return of Vehicle</div>
+    <ul>
+      <li><strong>7.1.</strong> The Lessee shall return the vehicle in the same condition as received.</li>
+      <li><strong>7.2. Fuel Policy:</strong> The vehicle must be returned with the same fuel level.
+        <ul style="margin-top:4px;margin-left:16px;">
+          <li>Shortage: Charged at ₹100 per 10km equivalent shortage.</li>
+          <li>Excess Fuel: Non-refundable.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="clause">
+    <div class="clause-title">8. Indemnity</div>
+    <p style="font-size:12.5px;">The Lessee agrees to indemnify and hold the Lessor harmless against any claims, fines (challans), or legal actions arising from the Lessee's use of the Vehicle during the Lease Term.</p>
+  </div>
+  <p style="font-family:'Sora',sans-serif;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;text-align:center;margin:20px 0 16px;color:#888;">IN WITNESS WHEREOF, the Parties have executed this Agreement electronically or physically as of the Effective Date.</p>
+  <p style="font-family:'Sora',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:16px;">SIGNED AND DELIVERED</p>
+  <div class="signature-block">
+    <div class="sig-side">
+      <div class="sig-label">Lessee Signature</div>
+      <div class="sig-name">${v.guest_title} ${v.guest_name}</div>
+      <div class="sig-detail">Date: ${signDate}</div>
+      <div class="sig-detail">Ph: ${v.guest_phone}</div>
+    </div>
+    <div class="sig-side">
+      <div class="sig-label">Host / Handling Agent Signature</div>
+      <div class="sig-name">Mr. SYED FARDEEN</div>
+      <div class="sig-detail">Date: ${signDate}</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <tr><td>BOOKING ID</td><td>${v.booking_id}</td></tr>
+    <tr><td>HANDLING AGENT [DOORSTEP]</td><td>${v.agent_name}</td></tr>
+    <tr><td>VEHICLE NUMBER</td><td>${v.vehicle_reg}</td></tr>
+    <tr><td>CHASSIS NUMBER</td><td>${v.chassis_no}</td></tr>
+    <tr><td>START DATE &amp; TIME</td><td>${fmtDateTimeShort(v.start_dt)}</td></tr>
+    <tr><td>END DATE &amp; TIME</td><td>${fmtDateTimeShort(v.end_dt)}</td></tr>
+  </table>
+</div>`;
+}
+
+function liveUpdate() {
+  const v = getValues();
+  const allFilled = v.guest_name && v.booking_id && v.start_dt && v.end_dt && v.vehicle_reg && v.chassis_no && v.agent_name;
+  const el = document.getElementById('docStatus');
+  if (allFilled) { el.textContent = '✓ Ready'; el.className = 'doc-status ready'; }
+  else { el.textContent = 'Filling…'; el.className = 'doc-status'; }
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBanner');
+  b.textContent = '⚠ ' + msg;
+  b.classList.add('visible');
+  b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function clearError() {
+  document.getElementById('errorBanner').classList.remove('visible');
+}
+
+function previewAgreement() {
+  const v = getValues();
+  const err = validate(v);
+  if (err) { showError(err); return; }
+  clearError();
+  document.getElementById('docPreviewArea').innerHTML = buildDoc(v);
+  document.getElementById('docStatus').textContent = '✓ Ready';
+  document.getElementById('docStatus').className = 'doc-status ready';
+  document.getElementById('docPreviewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function downloadAgreement() {
+  const v = getValues();
+  const err = validate(v);
+  if (err) { showError(err); return; }
+  clearError();
+
+  const docHtml = buildDoc(v);
+  const full = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<title>8LF Agreement — ${v.booking_id}</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+body{font-family:'Crimson Pro',Georgia,serif;font-size:9.5px;line-height:1.55;color:#111;padding:20px;max-width:100%;margin:0 auto;}
+@page{size:A4;margin:12mm 15mm;}
+@media print{body{padding:0;}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+.company-name{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;letter-spacing:2px;}
+.company-sub{font-family:'Sora',sans-serif;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#666;}
+.doc-title{font-size:13px;font-weight:600;letter-spacing:0.5px;margin-top:6px;}
+.doc-header{text-align:center;border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:18px;}
+.intro-block{font-style:italic;color:#444;margin-bottom:8px;font-size:8.5px;}
+.effective-block{text-align:center;background:#f8f5ef;border:1px solid #ddd;border-radius:6px;padding:7px 12px;margin:8px 0;font-size:9.5px;}
+.parties-block{margin:8px 0;padding:8px 12px;border-left:3px solid #c9a84c;background:#fffdf6;}
+.party-label{font-family:'Sora',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;}
+.party-name{font-size:15px;font-weight:600;}
+.party-role{font-style:italic;color:#555;font-size:12px;}
+.clause-title{font-family:'Sora',sans-serif;font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #eee;padding-bottom:3px;margin-bottom:4px;}
+.clause{margin-bottom:7px;}
+.clause ul{list-style:none;padding:0;}
+.clause ul li{padding:1px 0 1px 13px;position:relative;font-size:9px;}
+.clause ul li::before{content:'●';position:absolute;left:0;font-size:6px;top:7px;color:#c9a84c;}
+.penalty-box{background:#fff5f5;border:1px solid #f5c0c0;border-radius:4px;padding:5px 10px;margin:5px 0;font-size:8.5px;color:#c0392b;font-weight:500;}
+.penalty-table{width:100%;border-collapse:collapse;font-size:8px;margin:5px 0;}
+.penalty-table th{background:#f2f0eb;padding:4px 7px;text-align:left;font-family:'Sora',sans-serif;font-size:7px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#555;border:1px solid #ddd;}
+.penalty-table td{padding:3px 7px;border:1px solid #ddd;vertical-align:top;line-height:1.4;}
+.penalty-table tr:nth-child(even) td{background:#fafaf8;}
+.category-row td{background:#f8f5ef!important;font-weight:600;font-family:'Sora',sans-serif;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#555;}
+.signature-block{margin-top:14px;padding-top:10px;border-top:1px solid #ddd;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sig-side{border-top:1.5px solid #111;padding-top:8px;}
+.sig-label{font-family:'Sora',sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;}
+.sig-name{font-size:10px;font-weight:600;margin-top:3px;}
+.sig-detail{font-size:8.5px;color:#666;margin-top:1px;}
+.field-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:8.5px;}
+.field-table td{padding:4px 10px;border:1px solid #ddd;}
+.field-table td:first-child{font-family:'Sora',sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#888;background:#f8f5ef;width:35%;}
+.field-table td:last-child{font-weight:600;font-family:'Courier New',monospace;font-size:12px;letter-spacing:.5px;}
+.highlight-val{background:#fffbe6;padding:1px 6px;border-radius:3px;font-weight:700;}
+.whereas-block p{margin-bottom:6px;padding-left:20px;position:relative;}
+.party-line{margin-bottom:10px;}
+</style></head><body>
+${docHtml}
+<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+</body></html>`;
+
+  const blob = new Blob([full], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `8LF-${v.booking_id}-${v.guest_name.replace(/\s+/g,'_')}.html`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  document.getElementById('docPreviewArea').innerHTML = buildDoc(v);
+  document.getElementById('docStatus').textContent = '✓ Downloaded';
+  document.getElementById('docStatus').className = 'doc-status ready';
+}
+
+/* ── MOBILE TAB SWITCHING ── */
+function switchTab(tab) {
+  const formPanel = document.getElementById('formPanel');
+  const docPanel  = document.getElementById('docPanel');
+  const tabForm   = document.getElementById('tabForm');
+  const tabDoc    = document.getElementById('tabDoc');
+
+  if (tab === 'form') {
+    formPanel.classList.remove('hidden');
+    docPanel.classList.remove('visible');
+    tabForm.classList.add('active');
+    tabDoc.classList.remove('active');
+    document.getElementById('mobileActionBar').style.display = 'flex';
+  } else {
+    formPanel.classList.add('hidden');
+    docPanel.classList.add('visible');
+    tabForm.classList.remove('active');
+    tabDoc.classList.add('active');
+    document.getElementById('mobileActionBar').style.display = 'none';
+    // auto-generate preview if valid
+    const v = getValues();
+    if (!validate(v)) {
+      document.getElementById('docPreviewArea').innerHTML = buildDoc(v);
+      document.getElementById('docStatus').textContent = '✓ Ready';
+      document.getElementById('docStatus').className = 'doc-status ready';
+    }
+  }
+}
+
+function mobilePreview() {
+  const v = getValues();
+  const err = validate(v);
+  if (err) { showError(err); return; }
+  clearError();
+  switchTab('doc');
+}
+
+function mobileGenerate() {
+  downloadAgreement();
+}
+
+/* ── INIT ── */
+(function() {
+  const now = new Date();
+  now.setMinutes(0,0,0);
+  const end = new Date(now);
+  end.setDate(end.getDate() + 2);
+  end.setHours(23,0,0,0);
+  const toLocal = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  document.getElementById('start_dt').value = toLocal(now);
+  document.getElementById('end_dt').value = toLocal(end);
+  calcDuration();
+})();
+</script>
+</body>
+</html>
