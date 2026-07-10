@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marc8 - Fleet Financial Dashboard</title>
+  <style>
+/* ===== CSS RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  --accent: #ff7200;
+  --accent-hover: #e66600;
+  --accent-light: rgba(255,114,0,0.12);
+  --sidebar-w: 250px;
+  --sidebar-collapsed: 64px;
+  --header-h: 56px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --transition: 0.25s ease;
+}
+:root {
+  --surface: #161b28;
+  --surface-light: #1e2538;
+  --surface-lighter: #252d42;
+  --background: #0d111c;
+  --foreground: #edf2f7;
+  --border: #2c3550;
+  --border-light: #252d42;
+  --secondary-300: #c8d0dc;
+  --secondary-400: #9aa4b8;
+  --secondary-500: #6b7a96;
+  --secondary-600: #3d4a64;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+}
+:root.light {
+  --surface: #ffffff;
+  --surface-light: #f1f4f8;
+  --surface-lighter: #e4e8ef;
+  --background: #eef0f4;
+  --foreground: #0a0e1a;
+  --border: #d0d5dd;
+  --border-light: #e2e6ec;
+  --secondary-300: #344054;
+  --secondary-400: #667085;
+  --secondary-500: #98a2b3;
+  --secondary-600: #d0d5dd;
+}
+
+/* ===== GLOBAL ===== */
+body{background:var(--background);color:var(--secondary-300);font-size:14px;line-height:1.5;overflow:hidden}
+a{color:var(--accent);text-decoration:none}
+input,select,textarea,button{font-family:inherit;font-size:13px;outline:none}
+input,select,textarea{background:var(--surface);color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;transition:border var(--transition)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+button{cursor:pointer}
+table{border-collapse:collapse}
+td,th{text-align:left;padding:10px 14px;font-size:13px}
+th{color:var(--secondary-400);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:var(--surface-light)}
+td{color:var(--secondary-300);border-bottom:1px solid var(--border-light)}
+tr:hover td{background:var(--surface-lighter)}
+h1,h2,h3,h4{color:var(--foreground)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--secondary-600);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--secondary-500)}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width var(--transition);overflow:hidden;flex-shrink:0;z-index:100}
+.sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar.collapsed .side-logo span{display:none}
+.sidebar.collapsed .nav-label{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;padding:10px 0}
+.sidebar.collapsed .nav-icon{margin:0}
+.sidebar.collapsed .nav-parent .nav-arrow{display:none}
+.sidebar.collapsed .nav-sub{display:none}
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;width:100%}
+.header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;flex-shrink:0;gap:12px}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.page-content{flex:1;overflow-y:auto;padding:20px;background:var(--background);width:100%}
+.page-content .page-inner{width:100%}
+
+/* ===== SIDEBAR ===== */
+.side-logo{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;height:var(--header-h)}
+.side-logo .logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0}
+.side-logo span{font-weight:700;font-size:16px;color:var(--foreground);white-space:nowrap}
+.side-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:9px 16px;color:var(--secondary-400);cursor:pointer;transition:all var(--transition);white-space:nowrap;font-size:13px;position:relative}
+.nav-item:hover{color:var(--foreground);background:var(--accent-light)}
+.nav-item.active{color:var(--accent);background:var(--accent-light)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-label{flex:1}
+
+/* ===== TOGGLE BUTTON ===== */
+.toggle-btn{background:none;border:none;color:var(--secondary-400);padding:6px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.toggle-btn:hover{color:var(--foreground);background:var(--surface-lighter)}
+.toggle-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== AUTH ===== */
+.auth-wrap{display:flex;height:100vh;align-items:center;justify-content:center;background:var(--background);padding:20px}
+.auth-box{background:var(--surface);border-radius:var(--radius-lg);padding:40px;width:100%;max-width:400px;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.auth-box h1{font-size:24px;margin-bottom:4px;text-align:center}
+.auth-box p{text-align:center;color:var(--secondary-400);margin-bottom:24px;font-size:14px}
+.auth-box .logo-icon{width:48px;height:48px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 12px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--secondary-300);margin-bottom:4px}
+.form-group input{width:100%}
+.pw-wrap{position:relative}
+.pw-wrap input{width:100%;padding-right:40px}
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--secondary-400);cursor:pointer;padding:4px}
+.pw-toggle:hover{color:var(--secondary-300)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);border:none;font-size:13px;font-weight:600;transition:all var(--transition);cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{opacity:0.9}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{opacity:0.9}
+.btn-ghost{background:transparent;color:var(--secondary-400);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface-lighter);color:var(--foreground)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-block{width:100%;padding:11px}
+.btn-icon{background:transparent;border:none;color:var(--secondary-400);padding:6px;border-radius:var(--radius-sm);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn-icon:hover{background:var(--surface-lighter);color:var(--foreground)}
+
+/* ===== CARDS ===== */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;width:100%}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:700;color:var(--foreground)}
+.card-body{color:var(--secondary-300)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.kpi-card{padding:18px 20px}
+.kpi-card .kpi-label{font-size:12px;color:var(--secondary-400);margin-bottom:4px;font-weight:500}
+.kpi-card .kpi-value{font-size:22px;font-weight:800;color:var(--foreground)}
+.kpi-card .kpi-sub{font-size:12px;color:var(--secondary-400);margin-top:2px}
+.kpi-card .kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi-card .kpi-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.chart-box{height:280px;position:relative}
+.chart-box canvas{width:100% !important;height:100% !important}
+
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto;width:100%}
+.table-wrap table{width:100%;min-width:600px}
+.table-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.table-toolbar .search-input{flex:1;min-width:180px;max-width:320px}
+.table-toolbar .btn{margin-left:auto}
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px}
+.pagination button{padding:6px 12px;border:1px solid var(--border);background:var(--surface);color:var(--secondary-300);border-radius:var(--radius-sm);cursor:pointer;font-size:12px}
+.pagination button:hover{background:var(--surface-lighter);color:var(--foreground)}
+.pagination button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pagination button:disabled{opacity:0.4;cursor:default}
+.pagination span{font-size:12px;color:var(--secondary-400)}
+
+/* ===== BADGE ===== */
+.badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-success{background:rgba(34,197,94,0.15);color:var(--success)}
+.badge-danger{background:rgba(239,68,68,0.15);color:var(--danger)}
+.badge-warning{background:rgba(245,158,11,0.15);color:var(--warning)}
+.badge-info{background:rgba(59,130,246,0.15);color:var(--info)}
+.badge-neutral{background:var(--surface-lighter);color:var(--secondary-400)}
+
+/* ===== PROGRESS BAR ===== */
+.progress-wrap{margin-bottom:14px}
+.progress-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.progress-hdr span:first-child{color:var(--secondary-300)}
+.progress-hdr span:last-child{color:var(--secondary-400)}
+.progress-bar{height:8px;background:var(--surface-lighter);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;border-radius:100px;transition:width 0.6s ease}
+.progress-fill.accent{background:var(--accent)}
+.progress-fill.green{background:var(--success)}
+.progress-fill.blue{background:var(--info)}
+.progress-fill.yellow{background:var(--warning)}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:28px;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.modal h2{font-size:18px;margin-bottom:16px}
+.modal .form-group{margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+/* ===== TOAST ===== */
+.toast-c{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-md);color:var(--foreground);font-size:13px;animation:slideIn 0.3s ease;max-width:360px}
+.toast.success{border-left:4px solid var(--success)}
+.toast.error{border-left:4px solid var(--danger)}
+.toast.info{border-left:4px solid var(--info)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ===== PAGE HEADER ===== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-header h1{font-size:22px;font-weight:800}
+.page-header p{color:var(--secondary-400);font-size:13px;margin-top:2px}
+
+/* ===== GRID HELPERS ===== */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.col-3{grid-template-columns:1fr 1fr 1fr}
+.col-4{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(max-width:900px){.row,.col-3,.col-4{grid-template-columns:1fr}}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:10px 18px;font-size:13px;font-weight:600;color:var(--secondary-400);cursor:pointer;border-bottom:2px solid transparent;transition:all var(--transition)}
+.tab:hover{color:var(--foreground)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ===== AUTOMATION RULES ===== */
+.rule-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-light);border-radius:var(--radius-sm);margin-bottom:8px;flex-wrap:wrap}
+.rule-item input,.rule-item select{flex:1;min-width:100px}
+
+/* ===== MOBILE OVERLAY ===== */
+.mob-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:99;display:none}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:100;transition:left var(--transition)}
+  .sidebar.mob-open{left:0}
+  .mob-overlay.show{display:block}
+  .page-content{padding:14px}
+  .header{padding:0 12px}
+  .kpi-grid{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .table-toolbar{flex-direction:column;align-items:stretch}
+  .table-toolbar .search-input{max-width:100%}
+  .table-toolbar .btn{margin-left:0}
+  .table-wrap table{min-width:700px}
+  .modal{margin:12px;max-width:100%}
+  .auth-box{padding:24px}
+  #mobMenuBtn{display:flex !important}
+  #sideToggleBtn{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-c" id="toastC"></div>
+<div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== SUPABASE CONFIG =====
+// Paste your project credentials below (Supabase Dashboard > Project Settings > API).
+var SUPABASE_URL = 'https://cprtfqbkpmirjjmydhnn.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwcnRmcWJrcG1pcmpqbXlkaG5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2ODg4NTAsImV4cCI6MjA5OTI2NDg1MH0.6kMR0PzcwHiDRWwkPJ1szRlkWm9C5OHT5hlC8BjGxSg';
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+// ===== DATA (loaded from Supabase at runtime) =====
+var vehicles = [];
+var bookings = [];
+var expenses = [];
+var journalEntries = [];
+var outstandings = [];
+var settlements = [];
+var maintenanceRecords = [];
+var vehicleOwners = [];
+var vendors = [];
+var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ===== SUPABASE DATA LOADING =====
+// Maps a route key to its Supabase table name.
+var tableFor = {
+  '/bookings': 'bookings',
+  '/expenses': 'expenses',
+  '/journal-ledger': 'journal_entries',
+  '/settlements': 'settlements',
+  '/outstandings': 'outstandings',
+  '/maintenance': 'maintenance_records',
+  '/vehicle-owners': 'vehicle_owners',
+  '/masters/vendors': 'vendors'
+};
+
+// Fills an existing array in place (keeps every reference to it valid).
+function fillArray(arr, rows) {
+  arr.length = 0;
+  if (rows) for (var i = 0; i < rows.length; i++) arr.push(rows[i]);
+}
+
+async function loadTable(table, arr) {
+  var res = await sb.from(table).select('*').order('id', { ascending: true });
+  if (res.error) { console.error('Load ' + table + ' failed:', res.error); toast('Could not load ' + table, 'error'); return; }
+  fillArray(arr, res.data);
+}
+
+async function loadAllData() {
+  await Promise.all([
+    loadTable('vehicles', vehicles),
+    loadTable('vehicle_owners', vehicleOwners),
+    loadTable('vendors', vendors),
+    loadTable('bookings', bookings),
+    loadTable('expenses', expenses),
+    loadTable('journal_entries', journalEntries),
+    loadTable('outstandings', outstandings),
+    loadTable('settlements', settlements),
+    loadTable('maintenance_records', maintenanceRecords)
+  ]);
+}
+
+// ===== STATE =====
+var state = {
+  route: '/dashboard',
+  page: 1,
+  perPage: 10,
+  search: '',
+  sidebarCollapsed: false,
+  lightMode: false,
+  editId: null,
+  activeTab: 'pf',
+  automationRules: [
+    {id:1,name:'Fuel Threshold',condition:'fuel_cost > 5000',action:'Notify Fleet Manager',enabled:true},
+    {id:2,name:'Maintenance Due',condition:'days_to_service < 7',action:'Schedule Service',enabled:true},
+    {id:3,name:'Idle Alert',condition:'idle_days > 3',action:'Send Reminder',enabled:false},
+    {id:4,name:'Revenue Target',condition:'monthly_revenue < 50000',action:'Escalate to Ops',enabled:true},
+    {id:5,name:'Insurance Expiry',condition:'days_to_expiry < 30',action:'Renew Policy',enabled:true}
+  ]
+};
+
+// ===== HELPERS =====
+function formatCurrency(n) {
+  return '\u20b9' + Number(n).toLocaleString('en-IN');
+}
+function formatDate(d) {
+  if (!d) return '-';
+  var p = d.split('-');
+  if (p.length !== 3) return d;
+  return p[2] + ' ' + months[parseInt(p[1],10)-1] + ' ' + p[0];
+}
+function today() {
+  var d = new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0');
+}
+function toast(msg, type) {
+  type = type || 'info';
+  var c = document.getElementById('toastC');
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(function() { el.remove(); }, 3000);
+}
+function getFromLS(key, def) {
+  try { var v = localStorage.getItem('marc8_' + key); return v !== null ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function setToLS(key, val) {
+  try { localStorage.setItem('marc8_' + key, JSON.stringify(val)); } catch(e) {}
+}
+function getTotalRevenue() {
+  return bookings.reduce(function(s, b) { return b.status !== 'cancelled' ? s + (b.amount || 0) : s; }, 0);
+}
+function getTotalExpenses() {
+  return expenses.reduce(function(s, e) { return s + (e.amount || 0); }, 0);
+}
+function getPlatformCommission() {
+  return Math.round(getTotalRevenue() * 0.08);
+}
+function getActiveVehicleCount() {
+  return vehicles.filter(function(v) { return v.status === 'active'; }).length;
+}
+function getPendingOutstanding() {
+  return outstandings.filter(function(o) { return o.status === 'pending' || o.status === 'overdue'; }).reduce(function(s, o) { return s + (o.amount || 0); }, 0);
+}
+
+// ===== NAVIGATION =====
+var routes = {
+  '/dashboard': { label: 'Dashboard', icon: 'dash' },
+  '/bookings': { label: 'Bookings', icon: 'bookings' },
+  '/fleet': { label: 'Fleet Dashboard', icon: 'fleet' },
+  '/journal-ledger': { label: 'Journal Ledger', icon: 'journal' },
+  '/expenses': { label: 'Expenses', icon: 'expenses' },
+  '/settlements': { label: 'Settlements', icon: 'settlements' },
+  '/outstandings': { label: 'Outstandings', icon: 'outstandings' },
+  '/maintenance': { label: 'Maintenance', icon: 'wrench' },
+  '/vehicle-owners': { label: 'Vehicle Owners', icon: 'users' },
+  '/service-schedules': { label: 'Service Schedules', icon: 'clock' },
+  '/analytics': { label: 'Analytics', icon: 'chart' },
+  '/reports': { label: 'Reports', icon: 'file' },
+  '/notifications': { label: 'Notifications', icon: 'bell' },
+  '/operations': { label: 'Operations', icon: 'ops' },
+  '/automation': { label: 'Automation', icon: 'zap' },
+  '/settings': { label: 'Settings', icon: 'settings' },
+  '/master-data': { label: 'Master Data', icon: 'database' },
+  '/admin': { label: 'Admin Panel', icon: 'shield' },
+  '/app-users': { label: 'Login Users', icon: 'users' },
+  '/masters/vendors': { label: 'Vendors', icon: 'briefcase' }
+};
+
+function navigate(href) {
+  state.route = href;
+  state.page = 1;
+  state.search = '';
+  render();
+}
+
+// ===== ICON SVGS =====
+function iconSVG(name) {
+  var icons = {
+    dash: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    bookings: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1.5" fill="currentColor"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="3" cy="18" r="1.5" fill="currentColor"/></svg>',
+    fleet: '<svg viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0M19 17a2 2 0 1 0 4 0"/><path d="M5 17V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"/><path d="M9 17V11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/></svg>',
+    journal: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    expenses: '<svg viewBox="0 0 24 24"><path d="M12 1v4M12 19v4"/><path d="M5 5h14l-2 14H7L5 5z"/><path d="M9 9h6M9 13h6"/></svg>',
+    settlements: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    outstandings: '<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>',
+    wrench: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1 5.6 5.6l-4.2 4.2-5.6-5.6 4.2-4.2z"/><path d="M6.7 11.7l-3.4 3.4a1 1 0 0 0 0 1.4l3.6 3.6a1 1 0 0 0 1.4 0l3.4-3.4"/></svg>',
+    users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    chart: '<svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
+    file: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    ops: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/><path d="M19.4 9a1.65 1.65 0 0 1 .33-1.82l.06-.06a2 2 0 1 0-2.83-2.83l-.06.06a1.65 1.65 0 0 1-1.82.33"/><path d="M4.6 15a1.65 1.65 0 0 1-.33 1.82l-.06.06a2 2 0 1 0 2.83 2.83l.06-.06a1.65 1.65 0 0 1 1.82-.33"/><path d="M4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33"/></svg>',
+    zap: '<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/><path d="M19.4 9a1.65 1.65 0 0 1 .33-1.82l.06.06a2 2 0 1 0-2.83-2.83l-.06.06a1.65 1.65 0 0 1-1.82.33"/><path d="M4.6 15a1.65 1.65 0 0 1-.33 1.82l-.06.06a2 2 0 1 0 2.83 2.83l.06-.06a1.65 1.65 0 0 1 1.82-.33"/><path d="M4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33"/></svg>',
+    database: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',
+    chevron_left: '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+    chevron_right: '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    sidebar_icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>',
+    menu: '<svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    rupee: '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M13 8l-6 13M17 3l-5 13"/></svg>',
+    truck: '<svg viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0M19 17a2 2 0 1 0 4 0"/><path d="M5 17V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"/><path d="M9 17V11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/></svg>'
+  };
+  return icons[name] || icons.dash;
+}
+
+// ===== AUTH (Supabase) =====
+var authUser = null;
+
+async function logout() {
+  authUser = null;
+  setToLS('session', null);
+  // Clear cached data so the next user starts fresh.
+  fillArray(vehicles, []); fillArray(vehicleOwners, []); fillArray(vendors, []);
+  fillArray(bookings, []); fillArray(expenses, []); fillArray(journalEntries, []);
+  fillArray(outstandings, []); fillArray(settlements, []); fillArray(maintenanceRecords, []);
+  render();
+}
+
+// ===== SIDEBAR =====
+function toggleSidebar() {
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  setToLS('sidebarCollapsed', state.sidebarCollapsed);
+  render();
+}
+function closeSidebar() {
+  var el = document.getElementById('sidebar');
+  if (el) el.classList.remove('mob-open');
+  var ov = document.getElementById('mobOverlay');
+  if (ov) ov.classList.remove('show');
+}
+function openMobSidebar() {
+  var el = document.getElementById('sidebar');
+  if (el) el.classList.add('mob-open');
+  var ov = document.getElementById('mobOverlay');
+  if (ov) ov.classList.add('show');
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  state.lightMode = !state.lightMode;
+  setToLS('lightMode', state.lightMode);
+  applyTheme();
+}
+function applyTheme() {
+  if (state.lightMode) {
+    document.documentElement.classList.add('light');
+  } else {
+    document.documentElement.classList.remove('light');
+  }
+}
+
+// ===== CHART DRAWING =====
+function drawBarChart(canvasId, labels, data, color) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  var rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.scale(dpr, dpr);
+  var w = rect.width, h = rect.height;
+  var pad = {t:20,r:16,b:36,l:56};
+  var cw = w - pad.l - pad.r;
+  var ch = h - pad.t - pad.b;
+  ctx.clearRect(0,0,w,h);
+  var max = Math.max.apply(null, data);
+  if (max === 0) max = 1;
+  var gap = cw / labels.length;
+  var bw = gap * 0.6;
+  var isLight = state.lightMode;
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  for (var i = 0; i < labels.length; i++) {
+    var x = pad.l + i * gap + (gap - bw)/2;
+    var barH = (data[i] / max) * ch;
+    var y = pad.t + ch - barH;
+    var g = ctx.createLinearGradient(0, pad.t + ch, 0, pad.t);
+    g.addColorStop(0, color || '#ff7200');
+    g.addColorStop(1, (color || '#ff7200') + '40');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(x, y, bw, barH, [3,3,0,0]);
+    ctx.fill();
+    ctx.fillStyle = isLight ? '#667085' : '#9aa4b8';
+    ctx.fillText(labels[i], pad.l + i * gap + gap/2, h - pad.b + 16);
+    ctx.fillStyle = isLight ? '#344054' : '#c8d0dc';
+    ctx.textAlign = 'right';
+    ctx.fillText(formatCurrency(data[i]), pad.l - 6, pad.t + ch - barH + 4);
+    ctx.textAlign = 'center';
+  }
+  ctx.strokeStyle = isLight ? '#e2e6ec' : '#252d42';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ch);
+  ctx.lineTo(w - pad.r, pad.t + ch);
+  ctx.stroke();
+}
+function drawDoughnutChart(canvasId, labels, data, colors) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  var rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.scale(dpr, dpr);
+  var w = rect.width, h = rect.height;
+  var cx = w * 0.38, cy = h / 2, r = Math.min(cx - 20, cy - 20, 80);
+  var inner = r * 0.55;
+  ctx.clearRect(0,0,w,h);
+  var total = data.reduce(function(s,v) { return s+v; }, 0);
+  if (total === 0) total = 1;
+  var start = -Math.PI / 2;
+  for (var i = 0; i < data.length; i++) {
+    var slice = (data[i] / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + inner * Math.cos(start), cy + inner * Math.sin(start));
+    ctx.arc(cx, cy, r, start, start + slice);
+    ctx.arc(cx, cy, inner, start + slice, start, true);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    start += slice;
+  }
+  ctx.fillStyle = state.lightMode ? '#344054' : '#c8d0dc';
+  ctx.font = 'bold 18px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('\u20b9' + Math.round(total).toLocaleString('en-IN'), cx, cy - 6);
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.fillStyle = state.lightMode ? '#667085' : '#9aa4b8';
+  ctx.fillText('Total', cx, cy + 14);
+  var lx = w * 0.62, ly = 30;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (var j = 0; j < labels.length; j++) {
+    ctx.fillStyle = colors[j % colors.length];
+    ctx.fillRect(lx, ly, 10, 10);
+    ctx.fillStyle = state.lightMode ? '#344054' : '#c8d0dc';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.fillText(labels[j] + ' (' + Math.round(data[j]/total*100) + '%)', lx + 16, ly + 5);
+    ly += 22;
+  }
+}
+
+// ===== TABLE HELPERS =====
+var tableFilters = {};
+
+function filterTable(key, val) {
+  state.search = val;
+  state.page = 1;
+  render();
+}
+
+function applySearch(rows, columns) {
+  var search = state.search.toLowerCase().trim();
+  if (!search) return rows;
+  return rows.filter(function(r) {
+    for (var i = 0; i < columns.length; i++) {
+      var c = columns[i];
+      if (!c.accessor) continue;
+      var v;
+      if (c.render) {
+        v = c.render(r);
+      } else if (typeof c.accessor === 'function') {
+        v = c.accessor(r);
+      } else {
+        v = r[c.accessor];
+      }
+      if (v !== null && v !== undefined && String(v).toLowerCase().indexOf(search) !== -1) return true;
+    }
+    return false;
+  });
+}
+
+function paginate(rows) {
+  var total = rows.length;
+  var pages = Math.max(1, Math.ceil(total / state.perPage));
+  if (state.page > pages) state.page = pages;
+  var start = (state.page - 1) * state.perPage;
+  var end = start + state.perPage;
+  return { rows: rows.slice(start, end), total: total, pages: pages, page: state.page };
+}
+
+function paginationHTML(pag, key) {
+  if (pag.pages <= 1) return '';
+  var h = '<div class="pagination">';
+  h += '<button onclick="pageNav(\'' + key + '\',\'prev\')" ' + (pag.page <= 1 ? 'disabled' : '') + '>' + iconSVG('chevron_left') + '</button>';
+  for (var i = 1; i <= pag.pages; i++) {
+    h += '<button class="' + (i === pag.page ? 'active' : '') + '" onclick="navigatePage(\'' + key + '\',' + i + ')\">' + i + '</button>';
+  }
+  h += '<button onclick="pageNav(\'' + key + '\',\'next\')" ' + (pag.page >= pag.pages ? 'disabled' : '') + '>' + iconSVG('chevron_right') + '</button>';
+  h += '<span>' + pag.total + ' entries</span></div>';
+  return h;
+}
+
+function navigatePage(key, p) {
+  state.page = p;
+  render();
+}
+function pageNav(key, dir) {
+  if (dir === 'prev' && state.page > 1) state.page--;
+  if (dir === 'next') state.page++;
+  render();
+}
+
+// ===== CRUD MODALS =====
+var modalState = null;
+
+function showAddModal(key) {
+  state.editId = null;
+  modalState = key;
+  render();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function editRow(key, id) {
+  state.editId = id;
+  modalState = key;
+  render();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+async function deleteRow(key, id) {
+  var table = tableFor[key];
+  if (!table) return;
+  if (!confirm('Delete this entry?')) return;
+  var res = await sb.from(table).delete().eq('id', id);
+  if (res.error) { toast('Delete failed: ' + res.error.message, 'error'); return; }
+  var data = getDataArray(key);
+  var idx = -1;
+  for (var i = 0; i < data.length; i++) {
+    if (data[i].id === id) { idx = i; break; }
+  }
+  if (idx !== -1) data.splice(idx, 1);
+  toast('Entry deleted', 'success');
+  render();
+}
+function closeModal() {
+  modalState = null;
+  state.editId = null;
+  var el = document.getElementById('modalOverlay');
+  if (el) el.classList.remove('open');
+  render();
+}
+async function saveModal() {
+  var key = modalState;
+  if (!key) return;
+  var table = tableFor[key];
+  if (!table) return;
+  var data = getDataArray(key);
+  var form = document.getElementById('modalForm');
+  if (!form) return;
+  var fields = getFormFields(key);
+  var obj = {};
+  for (var i = 0; i < fields.length; i++) {
+    var ff = fields[i];
+    var inp = form.querySelector('[name="' + ff.field + '"]');
+    if (!inp) continue;
+    if (ff.type === 'number') obj[ff.field] = parseFloat(inp.value) || 0;
+    else if (ff.field === 'is_active') obj[ff.field] = (inp.value === 'true');
+    else obj[ff.field] = inp.value;
+  }
+  if (state.editId) {
+    var res = await sb.from(table).update(obj).eq('id', state.editId).select().single();
+    if (res.error) { toast('Save failed: ' + res.error.message, 'error'); return; }
+    var idx = -1;
+    for (var k = 0; k < data.length; k++) {
+      if (data[k].id === state.editId) { idx = k; break; }
+    }
+    if (idx !== -1) data[idx] = res.data;
+  } else {
+    var ins = await sb.from(table).insert(obj).select().single();
+    if (ins.error) { toast('Save failed: ' + ins.error.message, 'error'); return; }
+    data.push(ins.data);
+  }
+  toast('Entry saved', 'success');
+  closeModal();
+}
+
+var dataMap = {
+  '/bookings': 'bookings',
+  '/expenses': 'expenses',
+  '/journal-ledger': 'journalEntries',
+  '/settlements': 'settlements',
+  '/outstandings': 'outstandings',
+  '/maintenance': 'maintenanceRecords',
+  '/vehicle-owners': 'vehicleOwners',
+  '/masters/vendors': 'vendors'
+};
+var globalDataRefs = {
+  bookings: bookings,
+  expenses: expenses,
+  journalEntries: journalEntries,
+  settlements: settlements,
+  outstandings: outstandings,
+  maintenanceRecords: maintenanceRecords,
+  vehicleOwners: vehicleOwners,
+  vendors: vendors
+};
+
+function getDataArray(key) {
+  return globalDataRefs[dataMap[key]];
+}
+function setDataArray(key, arr) {
+  globalDataRefs[dataMap[key]] = arr;
+}
+
+function getColumns(key) {
+  var cols = [];
+  switch(key) {
+    case '/bookings':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'vehicle', header:'Vehicle' },
+        { accessor:'customer', header:'Customer' },
+        { accessor:'from', header:'From' },
+        { accessor:'to', header:'To' },
+        { accessor:'amount', header:'Amount', type:'currency' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'status', header:'Status', type:'badge' }
+      ]; break;
+    case '/expenses':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'vehicle', header:'Vehicle' },
+        { accessor:'category', header:'Category' },
+        { accessor:'amount', header:'Amount', type:'currency' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'vendor', header:'Vendor' },
+        { accessor:'desc', header:'Description' }
+      ]; break;
+    case '/journal-ledger':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'account', header:'Account' },
+        { accessor:'debit', header:'Debit', type:'currency' },
+        { accessor:'credit', header:'Credit', type:'currency' },
+        { accessor:'desc', header:'Description' }
+      ]; break;
+    case '/settlements':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'owner', header:'Owner' },
+        { accessor:'amount', header:'Amount', type:'currency' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'period', header:'Period' },
+        { accessor:'status', header:'Status', type:'badge' }
+      ]; break;
+    case '/outstandings':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'customer', header:'Customer' },
+        { accessor:'amount', header:'Amount', type:'currency' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'due', header:'Due Date', type:'date' },
+        { accessor:'status', header:'Status', type:'badge' }
+      ]; break;
+    case '/maintenance':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'vehicle', header:'Vehicle' },
+        { accessor:'type', header:'Type' },
+        { accessor:'date', header:'Date', type:'date' },
+        { accessor:'cost', header:'Cost', type:'currency' },
+        { accessor:'garage', header:'Garage' },
+        { accessor:'status', header:'Status', type:'badge' }
+      ]; break;
+    case '/vehicle-owners':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'name', header:'Name' },
+        { accessor:'phone', header:'Phone' },
+        { accessor:'email', header:'Email' },
+        { accessor:'vehicles', header:'Vehicles' },
+        { accessor:function(o){return o.is_active ? 'active' : 'inactive';}, header:'Status', type:'badge' },
+        { accessor:'join_date', header:'Joined', type:'date' }
+      ]; break;
+    case '/masters/vendors':
+      cols = [
+        { accessor:'id', header:'ID' },
+        { accessor:'name', header:'Name' },
+        { accessor:'contact', header:'Contact' },
+        { accessor:'phone', header:'Phone' },
+        { accessor:'email', header:'Email' },
+        { accessor:'category', header:'Category' },
+        { accessor:function(o){return o.is_active ? 'active' : 'inactive';}, header:'Status', type:'badge' }
+      ]; break;
+    default: cols = [{accessor:'id', header:'ID'}];
+  }
+  for (var i = 0; i < cols.length; i++) cols[i]._tableKey = key;
+  return cols;
+}
+
+function getFormFields(key) {
+  var fields = [];
+  switch(key) {
+    case '/bookings':
+      fields = [
+        { field:'vehicle', label:'Vehicle', type:'text' },
+        { field:'customer', label:'Customer', type:'text' },
+        { field:'from', label:'From', type:'text' },
+        { field:'to', label:'To', type:'text' },
+        { field:'amount', label:'Amount', type:'number' },
+        { field:'date', label:'Date', type:'date' },
+        { field:'status', label:'Status', type:'select', options:['pending','completed','in_transit','cancelled'] }
+      ]; break;
+    case '/expenses':
+      fields = [
+        { field:'vehicle', label:'Vehicle', type:'text' },
+        { field:'category', label:'Category', type:'text' },
+        { field:'amount', label:'Amount', type:'number' },
+        { field:'date', label:'Date', type:'date' },
+        { field:'vendor', label:'Vendor', type:'text' },
+        { field:'desc', label:'Description', type:'text' }
+      ]; break;
+    case '/journal-ledger':
+      fields = [
+        { field:'date', label:'Date', type:'date' },
+        { field:'account', label:'Account', type:'text' },
+        { field:'debit', label:'Debit', type:'number' },
+        { field:'credit', label:'Credit', type:'number' },
+        { field:'desc', label:'Description', type:'text' }
+      ]; break;
+    case '/settlements':
+      fields = [
+        { field:'owner', label:'Owner', type:'text' },
+        { field:'amount', label:'Amount', type:'number' },
+        { field:'date', label:'Date', type:'date' },
+        { field:'period', label:'Period', type:'text' },
+        { field:'status', label:'Status', type:'select', options:['pending','paid'] }
+      ]; break;
+    case '/outstandings':
+      fields = [
+        { field:'customer', label:'Customer', type:'text' },
+        { field:'amount', label:'Amount', type:'number' },
+        { field:'date', label:'Date', type:'date' },
+        { field:'due', label:'Due Date', type:'date' },
+        { field:'status', label:'Status', type:'select', options:['pending','overdue'] }
+      ]; break;
+    case '/maintenance':
+      fields = [
+        { field:'vehicle', label:'Vehicle', type:'text' },
+        { field:'type', label:'Type', type:'text' },
+        { field:'date', label:'Date', type:'date' },
+        { field:'cost', label:'Cost', type:'number' },
+        { field:'garage', label:'Garage', type:'text' },
+        { field:'status', label:'Status', type:'select', options:['pending','completed','scheduled'] }
+      ]; break;
+    case '/vehicle-owners':
+      fields = [
+        { field:'name', label:'Name', type:'text' },
+        { field:'phone', label:'Phone', type:'text' },
+        { field:'email', label:'Email', type:'text' },
+        { field:'vehicles', label:'Vehicles', type:'number' },
+        { field:'is_active', label:'Active', type:'select', options:['true','false'] },
+        { field:'join_date', label:'Join Date', type:'date' }
+      ]; break;
+    case '/masters/vendors':
+      fields = [
+        { field:'name', label:'Name', type:'text' },
+        { field:'contact', label:'Contact', type:'text' },
+        { field:'phone', label:'Phone', type:'text' },
+        { field:'email', label:'Email', type:'text' },
+        { field:'category', label:'Category', type:'text' },
+        { field:'is_active', label:'Active', type:'select', options:['true','false'] }
+      ]; break;
+    default: fields = [{field:'id', label:'ID', type:'text'}];
+  }
+  return fields;
+}
+
+// ===== LOGIN PAGE =====
+function renderLoginPage() {
+  return '<div class="auth-wrap"><div class="auth-box"><div class="logo-icon">M8</div><h1 style="color:var(--foreground)">Welcome to Marc8</h1><p style="color:var(--secondary-400)">Fleet Financial Dashboard</p><div class="form-group"><label>Mobile Number</label><input id="loginMobile" type="tel" inputmode="numeric" placeholder="Enter mobile number" onkeydown="if(event.key===\'Enter\'){document.getElementById(\'loginPin\').focus()}"></div><div class="form-group"><label>6-Digit PIN</label><div class="pw-wrap"><input id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" onkeydown="if(event.key===\'Enter\'){doLogin()}"><button class="pw-toggle" onclick="togglePw()" id="pwToggle">\u{1f441}</button></div></div><button class="btn btn-primary btn-block" onclick="doLogin()">Sign In</button></div></div>';
+}
+
+// Builds the internal login email from a mobile number so we can use
+// Supabase email/password auth (no SMS provider needed). Only digits are kept.
+function mobileToEmail(mobile) {
+  var digits = String(mobile || '').replace(/\D/g, '');
+  return digits + '@marc8.app';
+}
+
+function togglePw() {
+  var inp = document.getElementById('loginPin');
+  if (!inp) return;
+  if (inp.type === 'password') { inp.type = 'text'; }
+  else { inp.type = 'password'; }
+}
+
+async function doLogin() {
+  var mobile = document.getElementById('loginMobile') ? document.getElementById('loginMobile').value : '';
+  var pin = document.getElementById('loginPin') ? document.getElementById('loginPin').value : '';
+  var digits = String(mobile).replace(/\D/g, '');
+  if (digits.length < 10) { toast('Enter a valid mobile number', 'error'); return; }
+  if (!/^\d{6}$/.test(pin)) { toast('PIN must be 6 digits', 'error'); return; }
+  var btn = document.querySelector('.auth-box .btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+  var res;
+  try {
+    res = await sb.from('app_users')
+      .select('*')
+      .eq('mobile', digits)
+      .eq('pin', pin)
+      .eq('is_active', true)
+      .maybeSingle();
+  } catch (e) {
+    console.error('Login threw:', e);
+    toast('Login error: ' + (e && e.message ? e.message : e), 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+    return;
+  }
+  if (res.error) {
+    console.error('Login failed:', res.error);
+    toast(res.error.message || 'Login failed', 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+    return;
+  }
+  if (!res.data) {
+    toast('Invalid mobile number or PIN', 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+    return;
+  }
+  authUser = { mobile: digits, name: res.data.name || digits };
+  setToLS('session', authUser);
+  toast('Login successful', 'success');
+  try {
+    await loadAllData();
+  } catch (e) {
+    console.error('Data load failed:', e);
+    toast('Signed in, but data load failed — check the browser console.', 'error');
+  }
+  render();
+}
+
+// ===== SIDEBAR =====
+function renderSidebar() {
+  var navItems = [
+    { href:'/dashboard', label:'Dashboard', icon:'dash' },
+    { href:'/bookings', label:'Bookings', icon:'bookings' },
+    { href:'/fleet', label:'Fleet Dashboard', icon:'fleet' },
+    { href:'/journal-ledger', label:'Journal Ledger', icon:'journal' },
+    { href:'/expenses', label:'Expenses', icon:'expenses' },
+    { href:'/settlements', label:'Settlements', icon:'settlements' },
+    { href:'/outstandings', label:'Outstandings', icon:'outstandings' },
+    { href:'/maintenance', label:'Maintenance', icon:'wrench' },
+    { href:'/vehicle-owners', label:'Vehicle Owners', icon:'users' },
+    { href:'/service-schedules', label:'Service Schedules', icon:'clock' },
+    { href:'/analytics', label:'Analytics', icon:'chart' },
+    { href:'/reports', label:'Reports', icon:'file' },
+    { href:'/notifications', label:'Notifications', icon:'bell' },
+    { href:'/operations', label:'Operations', icon:'ops' },
+    { href:'/automation', label:'Automation', icon:'zap' },
+    { href:'/settings', label:'Settings', icon:'settings' },
+    { href:'/master-data', label:'Master Data', icon:'database' },
+    { href:'/admin', label:'Admin Panel', icon:'shield' },
+    { href:'/app-users', label:'Login Users', icon:'users' },
+    { href:'/masters/vendors', label:'Vendors', icon:'briefcase' }
+  ];
+  var coll = state.sidebarCollapsed ? ' collapsed' : '';
+  var h = '<div class="sidebar' + coll + '" id="sidebar">';
+  h += '<div class="side-logo"><div class="logo-icon">M8</div><span>Marc8</span></div>';
+  h += '<div class="side-nav">';
+  for (var i = 0; i < navItems.length; i++) {
+    var item = navItems[i];
+    var active = state.route === item.href ? ' active' : '';
+    h += '<div class="nav-item' + active + '" onclick="navigate(\'' + item.href + '\')">';
+    h += '<span class="nav-icon">' + iconSVG(item.icon) + '</span>';
+    h += '<span class="nav-label">' + item.label + '</span></div>';
+  }
+  h += '</div><div style="padding:10px 16px;border-top:1px solid var(--border)">';
+  h += '<div class="nav-item" onclick="logout()"><span class="nav-icon">' + iconSVG('x') + '</span><span class="nav-label" style="color:var(--danger)">Logout</span></div>';
+  h += '</div></div>';
+  return h;
+}
+
+// ===== HEADER =====
+function renderHeader() {
+  var routeInfo = routes[state.route] || { label: 'Dashboard', icon: 'dash' };
+  var h = '<div class="header">';
+  h += '<div class="header-left">';
+  h += '<button class="toggle-btn" onclick="openMobSidebar()" style="display:none" id="mobMenuBtn">' + iconSVG('menu') + '</button>';
+  h += '<button class="toggle-btn" onclick="toggleSidebar()" id="sideToggleBtn">' + iconSVG('sidebar_icon') + '</button>';
+  h += '<h3 style="font-size:16px;font-weight:700;color:var(--foreground);margin-left:4px">' + routeInfo.label + '</h3>';
+  h += '</div><div class="header-right">';
+  h += '<button class="toggle-btn" onclick="toggleTheme()" title="Toggle theme">' + (state.lightMode ? iconSVG('moon') : iconSVG('sun')) + '</button>';
+  h += '<button class="toggle-btn" onclick="toast(\'No new notifications\',\'info\')" title="Notifications">' + iconSVG('bell') + '</button>';
+  h += '<div style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">M</div>';
+  h += '</div></div>';
+  return h;
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  var totalRevenue = getTotalRevenue();
+  var totalExpenses = getTotalExpenses();
+  var netProfit = totalRevenue - totalExpenses;
+  var activeVeh = getActiveVehicleCount();
+  var pendingOut = getPendingOutstanding();
+  var commission = getPlatformCommission();
+
+  var h = '<div class="kpi-grid">';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(255,114,0,0.12);color:var(--accent)">' + iconSVG('rupee') + '</div><div class="kpi-label">Total Revenue</div><div class="kpi-value">' + formatCurrency(totalRevenue) + '</div><div class="kpi-sub">All time bookings</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(239,68,68,0.12);color:var(--danger)">' + iconSVG('rupee') + '</div><div class="kpi-label">Total Expenses</div><div class="kpi-value">' + formatCurrency(totalExpenses) + '</div><div class="kpi-sub">All costs incurred</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(34,197,94,0.12);color:var(--success)">' + iconSVG('rupee') + '</div><div class="kpi-label">Net Profit</div><div class="kpi-value">' + formatCurrency(netProfit) + '</div><div class="kpi-sub">Revenue - Expenses</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(59,130,246,0.12);color:var(--info)">' + iconSVG('truck') + '</div><div class="kpi-label">Active Vehicles</div><div class="kpi-value">' + activeVeh + '</div><div class="kpi-sub">Out of ' + vehicles.length + ' total</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(245,158,11,0.12);color:var(--warning)">' + iconSVG('rupee') + '</div><div class="kpi-label">Pending Outstanding</div><div class="kpi-value">' + formatCurrency(pendingOut) + '</div><div class="kpi-sub">Unpaid amounts</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-icon" style="background:rgba(139,92,246,0.12);color:#8b5cf6">' + iconSVG('rupee') + '</div><div class="kpi-label">Platform Commission</div><div class="kpi-value">' + formatCurrency(commission) + '</div><div class="kpi-sub">8% of revenue</div></div>';
+  h += '</div>';
+
+  h += '<div class="chart-grid">';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Revenue Trend</span></div><div class="chart-box"><canvas id="revenueChart"></canvas></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Expense Breakdown</span></div><div class="chart-box"><canvas id="expenseChart"></canvas></div></div>';
+  h += '</div>';
+
+  h += '<div class="row" style="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Fleet Health</span></div><div class="card-body">';
+  var statuses = ['active','inactive'];
+  for (var s = 0; s < statuses.length; s++) {
+    var st = statuses[s];
+    var cnt = vehicles.filter(function(v) { return v.status === st; }).length;
+    var pct = vehicles.length ? Math.round(cnt / vehicles.length * 100) : 0;
+    h += '<div class="progress-wrap"><div class="progress-hdr"><span>' + st.charAt(0).toUpperCase() + st.slice(1) + '</span><span>' + cnt + '/' + vehicles.length + '</span></div><div class="progress-bar"><div class="progress-fill ' + (st === 'active' ? 'green' : 'yellow') + '" style="width:' + pct + '%"></div></div></div>';
+  }
+  h += '</div></div>';
+
+  h += '<div class="card"><div class="card-header"><span class="card-title">Revenue by Platform</span></div><div class="card-body">';
+  var plat = [
+    {label:'Direct', pct:45, color:'accent'},
+    {label:'Online', pct:30, color:'blue'},
+    {label:'Partner', pct:25, color:'green'}
+  ];
+  for (var p = 0; p < plat.length; p++) {
+    h += '<div class="progress-wrap"><div class="progress-hdr"><span>' + plat[p].label + '</span><span>' + plat[p].pct + '%</span></div><div class="progress-bar"><div class="progress-fill ' + plat[p].color + '" style="width:' + plat[p].pct + '%"></div></div></div>';
+  }
+  h += '</div></div></div>';
+
+  h += '<div class="card"><div class="card-header"><span class="card-title">Recent Bookings</span></div><div class="table-wrap"><table>';
+  h += '<thead><tr><th>ID</th><th>Vehicle</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>';
+  var recent = bookings.slice(0, 8);
+  for (var b = 0; b < recent.length; b++) {
+    var bs = recent[b].status;
+    var badgeClass = bs === 'completed' ? 'success' : (bs === 'in_transit' || bs === 'pending') ? 'warning' : 'danger';
+    h += '<tr><td style="color:var(--secondary-300)">' + recent[b].id + '</td><td style="color:var(--secondary-300)">' + recent[b].vehicle + '</td><td style="color:var(--secondary-300)">' + recent[b].customer + '</td><td style="color:var(--foreground);font-weight:600">' + formatCurrency(recent[b].amount) + '</td><td><span class="badge badge-' + badgeClass + '">' + bs + '</span></td></tr>';
+  }
+  h += '</tbody></table></div></div>';
+
+  return h;
+}
+
+// ===== TABLE PAGE =====
+function renderTablePage(key) {
+  var title = routes[key] ? routes[key].label : 'Data';
+  var columns = getColumns(key);
+  var data = getDataArray(key);
+  var rows = applySearch(data, columns);
+  var pag = paginate(rows);
+  var h = '<div class="page-header"><div class="page-header-left"><h1>' + title + '</h1><p style="color:var(--secondary-400)">Manage ' + title.toLowerCase() + '</p></div></div>';
+  h += '<div class="card"><div class="card-body">';
+  h += '<div class="table-toolbar">';
+  h += '<div style="position:relative;flex:1;max-width:320px">';
+  h += '<input class="search-input" style="width:100%;padding-left:32px" placeholder="Search ' + title + '..." value="' + state.search + '" oninput="filterTable(\'' + key + '\',this.value)">';
+  h += '<span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--secondary-500);display:flex">' + iconSVG('search') + '</span>';
+  h += '</div>';
+  var singularTitle = title.endsWith('s') ? title.slice(0,-1) : title;
+  h += '<button class="btn btn-primary btn-sm" onclick="showAddModal(\'' + key + '\')">' + iconSVG('plus') + ' Add ' + singularTitle + '</button>';
+  h += '</div>';
+  h += '<div class="table-wrap"><table><thead><tr>';
+  for (var i = 0; i < columns.length; i++) h += '<th>' + columns[i].header + '</th>';
+  h += '<th style="width:80px">Actions</th></tr></thead><tbody>';
+  for (var r = 0; r < pag.rows.length; r++) {
+    var row = pag.rows[r];
+    h += '<tr>';
+    for (var c = 0; c < columns.length; c++) {
+      var col = columns[c];
+      var val = '';
+      if (col.render) {
+        val = col.render(row);
+      } else if (typeof col.accessor === 'function') {
+        val = col.accessor(row);
+      } else {
+        val = row[col.accessor];
+      }
+      if (val === null || val === undefined) val = '';
+      if (col.type === 'currency') {
+        h += '<td style="color:var(--foreground);font-weight:600">' + formatCurrency(val) + '</td>';
+      } else if (col.type === 'badge') {
+        var bCls = 'badge-neutral';
+        var v = String(val).toLowerCase();
+        if (v === 'active' || v === 'completed' || v === 'paid') bCls = 'badge-success';
+        else if (v === 'inactive' || v === 'cancelled' || v === 'overdue') bCls = 'badge-danger';
+        else if (v === 'pending' || v === 'in_transit') bCls = 'badge-warning';
+        else if (v === 'scheduled') bCls = 'badge-info';
+        h += '<td><span class="badge ' + bCls + '">' + val + '</span></td>';
+      } else if (col.type === 'date') {
+        h += '<td style="color:var(--secondary-300)">' + formatDate(val) + '</td>';
+      } else if (col.type === 'boolean') {
+        h += '<td><span class="badge ' + (val ? 'badge-success' : 'badge-danger') + '">' + (val ? 'Yes' : 'No') + '</span></td>';
+      } else {
+        h += '<td style="color:var(--secondary-300)">' + val + '</td>';
+      }
+    }
+    h += '<td><div style="display:flex;gap:4px">';
+    h += '<button class="btn-icon" onclick="editRow(\'' + key + '\',' + row.id + ')" title="Edit">' + iconSVG('edit') + '</button>';
+    h += '<button class="btn-icon" onclick="deleteRow(\'' + key + '\',' + row.id + ')" title="Delete">' + iconSVG('trash') + '</button>';
+    h += '</div></td></tr>';
+  }
+  h += '</tbody></table></div>';
+  h += paginationHTML(pag, key);
+  h += '</div></div>';
+
+  if (modalState === key) {
+    var formFields = getFormFields(key);
+    var editData = null;
+    if (state.editId) {
+      var d = getDataArray(key);
+      for (var di = 0; di < d.length; di++) { if (d[di].id === state.editId) { editData = d[di]; break; } }
+    }
+    h += '<div class="modal-overlay open" id="modalOverlay"><div class="modal"><h2>' + (state.editId ? 'Edit' : 'Add') + ' ' + singularTitle + '</h2><form id="modalForm" onsubmit="event.preventDefault();saveModal()">';
+    for (var f = 0; f < formFields.length; f++) {
+      var ff = formFields[f];
+      var fv = editData ? (editData[ff.field] !== undefined ? editData[ff.field] : '') : '';
+      h += '<div class="form-group"><label>' + ff.label + '</label>';
+      if (ff.type === 'select') {
+        h += '<select name="' + ff.field + '">';
+        for (var oi = 0; oi < ff.options.length; oi++) {
+          var sel = String(fv) === ff.options[oi] ? ' selected' : '';
+          h += '<option value="' + ff.options[oi] + '"' + sel + '>' + ff.options[oi] + '</option>';
+        }
+        h += '</select>';
+      } else {
+        h += '<input type="' + ff.type + '" name="' + ff.field + '" value="' + fv + '">';
+      }
+      h += '</div>';
+    }
+    h += '<div class="modal-actions"><button class="btn btn-ghost" type="button" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form></div></div>';
+  }
+
+  return h;
+}
+
+// ===== LOGIN USERS (create mobile + PIN logins) =====
+function renderAppUsers() {
+  var h = '<div class="page-header"><div><h1>Login Users</h1><p style="color:var(--secondary-400)">Create a new mobile + PIN login for this dashboard</p></div></div>';
+  h += '<div class="card" style="max-width:480px"><div class="card-header"><span class="card-title">Create Login</span></div><div class="card-body">';
+  h += '<form id="newUserForm" onsubmit="event.preventDefault();createLoginUser()">';
+  h += '<div class="form-group"><label>Mobile Number</label><input id="newUserMobile" type="tel" inputmode="numeric" placeholder="10-digit mobile number"></div>';
+  h += '<div class="form-group"><label>6-Digit PIN</label><input id="newUserPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></div>';
+  h += '<div class="form-group"><label>Confirm PIN</label><input id="newUserPin2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></div>';
+  h += '<button class="btn btn-primary" type="submit" id="newUserBtn">Create Login</button>';
+  h += '</form>';
+  h += '<p style="color:var(--secondary-400);font-size:12px;margin-top:14px;line-height:1.6">The new user can sign in right away with this mobile number and PIN. Logins are stored in the <code>app_users</code> table in Supabase.</p>';
+  h += '</div></div>';
+  return h;
+}
+
+async function createLoginUser() {
+  var mobile = document.getElementById('newUserMobile') ? document.getElementById('newUserMobile').value : '';
+  var pin = document.getElementById('newUserPin') ? document.getElementById('newUserPin').value : '';
+  var pin2 = document.getElementById('newUserPin2') ? document.getElementById('newUserPin2').value : '';
+  var digits = String(mobile).replace(/\D/g, '');
+  if (digits.length < 10) { toast('Enter a valid mobile number', 'error'); return; }
+  if (!/^\d{6}$/.test(pin)) { toast('PIN must be 6 digits', 'error'); return; }
+  if (pin !== pin2) { toast('PINs do not match', 'error'); return; }
+  var btn = document.getElementById('newUserBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
+  var res;
+  try {
+    res = await sb.from('app_users')
+      .insert({ mobile: digits, pin: pin, name: digits, is_active: true })
+      .select()
+      .single();
+  } catch (e) {
+    console.error('Create user threw:', e);
+    toast('Create failed: ' + (e && e.message ? e.message : e), 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Create Login'; }
+    return;
+  }
+  if (res.error) {
+    console.error('Create user failed:', res.error);
+    // 23505 = unique_violation (mobile already exists)
+    if (res.error.code === '23505') {
+      toast('That mobile number already has a login', 'error');
+    } else {
+      toast(res.error.message || 'Could not create login', 'error');
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Create Login'; }
+    return;
+  }
+  toast('Login created for ' + digits, 'success');
+  var f = document.getElementById('newUserForm');
+  if (f) f.reset();
+  if (btn) { btn.disabled = false; btn.textContent = 'Create Login'; }
+}
+
+// ===== ADMIN PAGE =====
+function renderAdminPage() {
+  var refData = getFromLS('refData', { pf:4.75, ec:2.5, pm:1.2, jc:3.0, refs:'Standard reference values' });
+  var tabs = [
+    {id:'pf', label:'PF'},
+    {id:'ec', label:'EC'},
+    {id:'pm', label:'PM'},
+    {id:'jc', label:'JC'},
+    {id:'ref', label:'Reference Data'}
+  ];
+  var h = '<div class="page-header"><div><h1>Admin Panel</h1><p style="color:var(--secondary-400)">Reference data and system configuration</p></div></div>';
+  h += '<div class="card"><div class="card-body">';
+  h += '<div class="tabs">';
+  for (var i = 0; i < tabs.length; i++) {
+    h += '<div class="tab' + (state.activeTab === tabs[i].id ? ' active' : '') + '" onclick="switchTab(\'' + tabs[i].id + '\')">' + tabs[i].label + '</div>';
+  }
+  h += '</div><div id="adminTabContent">';
+  if (state.activeTab === 'pf') {
+    h += '<div class="form-group"><label>PF Rate (%)</label><input id="refPf" type="number" step="0.01" value="' + refData.pf + '"></div><button class="btn btn-primary" onclick="saveRefData()">Save</button>';
+  } else if (state.activeTab === 'ec') {
+    h += '<div class="form-group"><label>EC Rate (%)</label><input id="refEc" type="number" step="0.01" value="' + refData.ec + '"></div><button class="btn btn-primary" onclick="saveRefData()">Save</button>';
+  } else if (state.activeTab === 'pm') {
+    h += '<div class="form-group"><label>PM Rate (%)</label><input id="refPm" type="number" step="0.01" value="' + refData.pm + '"></div><button class="btn btn-primary" onclick="saveRefData()">Save</button>';
+  } else if (state.activeTab === 'jc') {
+    h += '<div class="form-group"><label>JC Rate (%)</label><input id="refJc" type="number" step="0.01" value="' + refData.jc + '"></div><button class="btn btn-primary" onclick="saveRefData()">Save</button>';
+  } else if (state.activeTab === 'ref') {
+    h += '<div class="form-group"><label>Reference Notes</label><textarea id="refNotes" rows="4" style="width:100%">' + refData.refs + '</textarea></div><button class="btn btn-primary" onclick="saveRefData()">Save</button>';
+  }
+  h += '</div></div></div>';
+  return h;
+}
+
+function saveRefData() {
+  var refData = {};
+  refData.pf = parseFloat(document.getElementById('refPf') ? document.getElementById('refPf').value : 4.75);
+  refData.ec = parseFloat(document.getElementById('refEc') ? document.getElementById('refEc').value : 2.5);
+  refData.pm = parseFloat(document.getElementById('refPm') ? document.getElementById('refPm').value : 1.2);
+  refData.jc = parseFloat(document.getElementById('refJc') ? document.getElementById('refJc').value : 3.0);
+  refData.refs = document.getElementById('refNotes') ? document.getElementById('refNotes').value : '';
+  setToLS('refData', refData);
+  toast('Reference data saved', 'success');
+}
+function switchTab(tab) {
+  state.activeTab = tab;
+  render();
+}
+
+// ===== FLEET PAGE =====
+function renderFleetPage() {
+  var h = '<div class="page-header"><div><h1>Fleet Dashboard</h1><p style="color:var(--secondary-400)">Vehicle fleet overview</p></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">All Vehicles</span></div><div class="table-wrap"><table><thead><tr><th>Plate</th><th>Owner</th><th>Model</th><th>Status</th><th>Insurance</th></tr></thead><tbody>';
+  for (var i = 0; i < vehicles.length; i++) {
+    var v = vehicles[i];
+    h += '<tr><td style="color:var(--secondary-300)">' + v.plate + '</td><td style="color:var(--secondary-300)">' + v.owner + '</td><td style="color:var(--secondary-300)">' + v.model + '</td><td><span class="badge badge-' + (v.status === 'active' ? 'success' : 'danger') + '">' + v.status + '</span></td><td style="color:var(--secondary-300)">' + formatDate(v.insurance) + '</td></tr>';
+  }
+  h += '</tbody></table></div></div>';
+  h += '<div class="row" style="margin-top:16px"><div class="card"><div class="card-header"><span class="card-title">Vehicle Status</span></div><div class="card-body"><div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:12px">';
+  h += '<div><div style="font-size:28px;font-weight:800;color:var(--success)">' + vehicles.filter(function(v) { return v.status === 'active'; }).length + '</div><div style="color:var(--secondary-400);font-size:12px">Active</div></div>';
+  h += '<div><div style="font-size:28px;font-weight:800;color:var(--danger)">' + vehicles.filter(function(v) { return v.status === 'inactive'; }).length + '</div><div style="color:var(--secondary-400);font-size:12px">Inactive</div></div>';
+  h += '</div></div></div><div class="card"><div class="card-header"><span class="card-title">Quick Stats</span></div><div class="card-body"><div style="color:var(--foreground);font-size:14px">Total Vehicles: ' + vehicles.length + '<br>Owners: ' + vehicleOwners.length + '<br>Avg Revenue/Vehicle: ' + formatCurrency(vehicles.length ? Math.round(getTotalRevenue() / vehicles.length) : 0) + '</div></div></div></div>';
+  return h;
+}
+
+// ===== SERVICE SCHEDULES =====
+function renderServiceSchedules() {
+  var h = '<div class="page-header"><div><h1>Service Schedules</h1><p style="color:var(--secondary-400)">Upcoming maintenance and service</p></div></div>';
+  h += '<div class="card"><div class="table-wrap"><table><thead><tr><th>Vehicle</th><th>Service Type</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr></thead><tbody>';
+  for (var i = 0; i < maintenanceRecords.length; i++) {
+    var m = maintenanceRecords[i];
+    var sc = m.status === 'completed' ? 'success' : (m.status === 'scheduled' ? 'info' : 'warning');
+    h += '<tr><td style="color:var(--secondary-300)">' + m.vehicle + '</td><td style="color:var(--secondary-300)">' + m.type + '</td><td style="color:var(--secondary-300)">' + formatDate(m.date) + '</td><td style="color:var(--secondary-300)">' + (m.next_due ? formatDate(m.next_due) : '-') + '</td><td><span class="badge badge-' + sc + '">' + m.status + '</span></td></tr>';
+  }
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+// ===== ANALYTICS =====
+function renderAnalytics() {
+  var rev = getTotalRevenue();
+  var exp = getTotalExpenses();
+  var profit = rev - exp;
+  var h = '<div class="page-header"><div><h1>Analytics</h1><p style="color:var(--secondary-400)">Revenue and expense analysis</p></div></div>';
+  h += '<div class="kpi-grid">';
+  h += '<div class="card kpi-card"><div class="kpi-value" style="color:var(--success)">' + formatCurrency(rev) + '</div><div class="kpi-label">Total Revenue</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-value" style="color:var(--danger)">' + formatCurrency(exp) + '</div><div class="kpi-label">Total Expenses</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-value" style="color:var(--foreground)">' + formatCurrency(profit) + '</div><div class="kpi-label">Net Profit</div></div>';
+  h += '<div class="card kpi-card"><div class="kpi-value" style="color:var(--info)">' + bookings.filter(function(b) { return b.status !== 'cancelled'; }).length + '</div><div class="kpi-label">Total Bookings</div></div>';
+  h += '</div>';
+  h += '<div class="chart-grid"><div class="card"><div class="card-header"><span class="card-title">Monthly Revenue</span></div><div class="chart-box"><canvas id="analyticsRevenueChart"></canvas></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Expense Categories</span></div><div class="chart-box"><canvas id="analyticsExpenseChart"></canvas></div></div></div>';
+  return h;
+}
+
+// ===== REPORTS =====
+function renderReports() {
+  var reportList = [
+    {name:'Monthly Revenue Report', icon:'file'},
+    {name:'Expense Summary', icon:'file'},
+    {name:'Fleet Utilization', icon:'truck'},
+    {name:'Owner Settlement', icon:'users'},
+    {name:'Tax Summary', icon:'file'},
+    {name:'Maintenance Report', icon:'wrench'}
+  ];
+  var h = '<div class="page-header"><div><h1>Reports</h1><p style="color:var(--secondary-400)">Generate and download reports</p></div></div>';
+  h += '<div class="row col-3" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">';
+  for (var i = 0; i < reportList.length; i++) {
+    h += '<div class="card" style="cursor:pointer" onclick="toast(\'Report ' + reportList[i].name + ' generated\',\'success\')">';
+    h += '<div style="display:flex;align-items:center;gap:12px"><div class="kpi-icon" style="background:var(--accent-light);color:var(--accent);width:40px;height:40px">' + iconSVG(reportList[i].icon) + '</div>';
+    h += '<div><div style="font-weight:600;color:var(--foreground)">' + reportList[i].name + '</div><div style="font-size:11px;color:var(--secondary-400)">Click to generate</div></div></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ===== NOTIFICATIONS =====
+function renderNotifications() {
+  // Built from real data — no alerts until there's something to report.
+  var notifs = [];
+  outstandings.forEach(function(o) {
+    if (o.status === 'overdue') notifs.push({msg:'Outstanding payment overdue for ' + (o.customer || 'customer') + ' (' + formatCurrency(o.amount) + ')', type:'error'});
+    else if (o.status === 'pending') notifs.push({msg:'Outstanding payment pending for ' + (o.customer || 'customer') + ' (' + formatCurrency(o.amount) + ')', type:'warning'});
+  });
+  settlements.forEach(function(s) {
+    if (s.status === 'pending') notifs.push({msg:'Settlement pending for ' + (s.owner || 'owner') + ' (' + formatCurrency(s.amount) + ')', type:'warning'});
+  });
+  maintenanceRecords.forEach(function(m) {
+    if (m.status && m.status !== 'completed') notifs.push({msg:'Maintenance ' + m.status + ' for ' + (m.vehicle || 'vehicle'), type:'info'});
+  });
+  bookings.forEach(function(b) {
+    if (b.status === 'pending') notifs.push({msg:'Booking pending for ' + (b.customer || 'customer'), type:'info'});
+  });
+
+  var h = '<div class="page-header"><div><h1>Notifications</h1><p style="color:var(--secondary-400)">System alerts and updates</p></div></div>';
+  h += '<div class="card"><div class="card-body">';
+  if (notifs.length === 0) {
+    h += '<div style="padding:40px;text-align:center;color:var(--secondary-400)">No notifications right now.</div>';
+  } else {
+    for (var i = 0; i < notifs.length; i++) {
+      var n = notifs[i];
+      var dotColor = n.type === 'error' ? 'var(--danger)' : (n.type === 'warning' ? 'var(--warning)' : (n.type === 'success' ? 'var(--success)' : 'var(--info)'));
+      h += '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-light)">';
+      h += '<div style="width:8px;height:8px;border-radius:50%;background:' + dotColor + '"></div>';
+      h += '<div style="flex:1"><div style="color:var(--secondary-300);font-size:13px">' + n.msg + '</div></div></div>';
+    }
+  }
+  h += '</div></div>';
+  return h;
+}
+
+// ===== OPERATIONS =====
+function renderOperations() {
+  var activeTrips = bookings.filter(function(b) { return b.status === 'in_transit'; }).length;
+  var pendingBookings = bookings.filter(function(b) { return b.status === 'pending'; }).length;
+  var completed = bookings.filter(function(b) { return b.status === 'completed'; }).length;
+  var onRoad = vehicles.filter(function(v) { return v.status === 'active'; }).length;
+  var underMaint = maintenanceRecords.filter(function(m) { return m.status !== 'completed'; }).length;
+
+  var h = '<div class="page-header"><div><h1>Operations</h1><p style="color:var(--secondary-400)">Daily operations overview</p></div></div>';
+  h += '<div class="row"><div class="card"><div class="card-header"><span class="card-title">Bookings</span></div><div class="card-body"><div style="color:var(--secondary-300)">Active Trips: ' + activeTrips + '<br>Pending Bookings: ' + pendingBookings + '<br>Completed: ' + completed + '</div></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Fleet Status</span></div><div class="card-body"><div style="color:var(--secondary-300)">Total Vehicles: ' + vehicles.length + '<br>On Road (active): ' + onRoad + '<br>Under Maintenance: ' + underMaint + '</div></div></div></div>';
+
+  // Recent Activity = latest bookings (highest id first).
+  var recent = bookings.slice().sort(function(a, b) { return b.id - a.id; }).slice(0, 5);
+  h += '<div class="card"><div class="card-header"><span class="card-title">Recent Bookings</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead><tbody>';
+  if (recent.length === 0) {
+    h += '<tr><td colspan="4" style="text-align:center;color:var(--secondary-400);padding:24px">No bookings yet.</td></tr>';
+  } else {
+    for (var i = 0; i < recent.length; i++) {
+      var b = recent[i];
+      var v = String(b.status || '').toLowerCase();
+      var bCls = v === 'completed' ? 'badge-success' : (v === 'cancelled' ? 'badge-danger' : (v === 'pending' || v === 'in_transit' ? 'badge-warning' : 'badge-neutral'));
+      h += '<tr><td style="color:var(--secondary-300)">' + formatDate(b.date) + '</td><td style="color:var(--secondary-300)">' + (b.customer || '-') + '</td><td style="color:var(--secondary-300)">' + (b.vehicle || '-') + '</td><td><span class="badge ' + bCls + '">' + (b.status || '-') + '</span></td></tr>';
+    }
+  }
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+// ===== AUTOMATION =====
+function renderAutomation() {
+  var h = '<div class="page-header"><div><h1>Automation</h1><p style="color:var(--secondary-400)">Configure automated rules and triggers</p></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Automation Rules</span></div><div class="card-body">';
+  for (var i = 0; i < state.automationRules.length; i++) {
+    var rule = state.automationRules[i];
+    h += '<div class="rule-item">';
+    h += '<input type="text" value="' + rule.name + '" onchange="updateRule(' + rule.id + ',\'name\',this.value)" style="flex:0.6;min-width:120px">';
+    h += '<input type="text" value="' + rule.condition + '" onchange="updateRule(' + rule.id + ',\'condition\',this.value)" style="flex:1">';
+    h += '<select onchange="updateRule(' + rule.id + ',\'action\',this.value)">';
+    var actions = ['Notify Fleet Manager','Schedule Service','Send Reminder','Escalate to Ops','Renew Policy'];
+    for (var a = 0; a < actions.length; a++) {
+      h += '<option value="' + actions[a] + '"' + (rule.action === actions[a] ? ' selected' : '') + '>' + actions[a] + '</option>';
+    }
+    h += '</select>';
+    h += '<label style="display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--secondary-300);cursor:pointer"><input type="checkbox" ' + (rule.enabled ? 'checked' : '') + ' onchange="updateRule(' + rule.id + ',\'enabled\',this.checked)"> Enabled</label>';
+    h += '<button class="btn-icon" onclick="var r=' + rule.id + ';state.automationRules=state.automationRules.filter(function(x){return x.id!==r;});render()" title="Delete">' + iconSVG('trash') + '</button>';
+    h += '</div>';
+  }
+  h += '<button class="btn btn-primary btn-sm" onclick="addRule()" style="margin-top:8px">' + iconSVG('plus') + ' Add Rule</button>';
+  h += '</div></div>';
+  return h;
+}
+function updateRule(id, field, val) {
+  for (var i = 0; i < state.automationRules.length; i++) {
+    if (state.automationRules[i].id === id) {
+      state.automationRules[i][field] = val;
+      break;
+    }
+  }
+}
+function addRule() {
+  var maxId = 0;
+  for (var i = 0; i < state.automationRules.length; i++) {
+    if (state.automationRules[i].id > maxId) maxId = state.automationRules[i].id;
+  }
+  state.automationRules.push({id:maxId+1, name:'New Rule', condition:'', action:'Notify Fleet Manager', enabled:true});
+  render();
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  var h = '<div class="page-header"><div><h1>Settings</h1><p style="color:var(--secondary-400)">System preferences</p></div></div>';
+  h += '<div class="card" style="margin-bottom:16px"><div class="card-header"><span class="card-title">General</span></div><div class="card-body">';
+  h += '<div class="form-group"><label>Company Name</label><input type="text" value="Marc8 Fleet Solutions"></div>';
+  h += '<div class="form-group"><label>Currency</label><select><option selected>INR (\u20b9)</option></select></div>';
+  h += '<div class="form-group"><label>Timezone</label><select><option selected>Asia/Kolkata (IST)</option></select></div>';
+  h += '<button class="btn btn-primary" onclick="toast(\'Settings saved\',\'success\')">Save Settings</button>';
+  h += '</div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Notifications</span></div><div class="card-body">';
+  h += '<div><label style="display:flex;align-items:center;gap:8px;color:var(--secondary-300);margin-bottom:8px"><input type="checkbox" checked> Email notifications for new bookings</label></div>';
+  h += '<div><label style="display:flex;align-items:center;gap:8px;color:var(--secondary-300);margin-bottom:8px"><input type="checkbox" checked> SMS alerts for maintenance due</label></div>';
+  h += '<div><label style="display:flex;align-items:center;gap:8px;color:var(--secondary-300)"><input type="checkbox"> Weekly report summary</label></div>';
+  h += '</div></div>';
+  return h;
+}
+
+// ===== MASTER DATA =====
+function renderMasterData() {
+  var h = '<div class="page-header"><div><h1>Master Data</h1><p style="color:var(--secondary-400)">Reference data management</p></div></div>';
+  h += '<div class="card"><div class="card-header"><span class="card-title">Master Records</span></div><div class="card-body">';
+  h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">';
+  var masters = ['Vehicle Types','Fuel Types','Service Categories','Payment Terms','Document Types','Route Classifications'];
+  for (var i = 0; i < masters.length; i++) {
+    h += '<div class="card" style="padding:16px;cursor:pointer" onclick="toast(\'Editing ' + masters[i] + '\',\'info\')"><div style="font-weight:600;color:var(--foreground)">' + masters[i] + '</div><div style="font-size:11px;color:var(--secondary-400);margin-top:4px">12 entries</div></div>';
+  }
+  h += '</div></div></div>';
+  return h;
+}
+
+// ===== PAGE ROUTER =====
+function renderPageContent() {
+  var route = state.route;
+  if (route === '/dashboard') return renderDashboard();
+  if (route === '/fleet') return renderFleetPage();
+  if (route === '/service-schedules') return renderServiceSchedules();
+  if (route === '/analytics') return renderAnalytics();
+  if (route === '/reports') return renderReports();
+  if (route === '/notifications') return renderNotifications();
+  if (route === '/operations') return renderOperations();
+  if (route === '/automation') return renderAutomation();
+  if (route === '/settings') return renderSettings();
+  if (route === '/master-data') return renderMasterData();
+  if (route === '/admin') return renderAdminPage();
+  if (route === '/app-users') return renderAppUsers();
+  if (route === '/bookings' || route === '/expenses' || route === '/journal-ledger' || route === '/settlements' || route === '/outstandings' || route === '/maintenance' || route === '/vehicle-owners' || route === '/masters/vendors') {
+    return renderTablePage(route);
+  }
+  return '<div class="page-header"><div><h1>' + (routes[route] ? routes[route].label : route) + '</h1><p style="color:var(--secondary-400)">Page under construction</p></div></div><div class="card"><div class="card-body"><div style="padding:40px;text-align:center;color:var(--secondary-400)">This page is being developed.</div></div></div>';
+}
+
+// ===== MAIN RENDER =====
+function render() {
+  var app = document.getElementById('app');
+  if (!app) return;
+
+  if (!authUser) {
+    app.innerHTML = renderLoginPage();
+    return;
+  }
+
+  state.sidebarCollapsed = getFromLS('sidebarCollapsed', false);
+  state.lightMode = getFromLS('lightMode', false);
+  applyTheme();
+
+  var pageContent = renderPageContent();
+  var sidebarHTML = renderSidebar();
+  var headerHTML = renderHeader();
+
+  var fullSidebarClass = state.sidebarCollapsed ? ' collapsed' : '';
+
+  app.innerHTML = '<div class="app">' +
+    sidebarHTML +
+    '<div class="main-wrap">' +
+    headerHTML +
+    '<div class="page-content"><div class="page-inner">' +
+    pageContent +
+    '</div></div></div></div>';
+
+  setTimeout(function() {
+    // Draw charts after DOM update
+    if (state.route === '/dashboard') {
+      var revLabels = ['Jan','Feb','Mar','Apr','May','Jun'];
+      var revData = [0,0,0,0,0,0];
+      for (var ri = 0; ri < bookings.length; ri++) {
+        var bk = bookings[ri];
+        if (!bk.date || bk.status === 'cancelled') continue;
+        var rparts = String(bk.date).split('-');
+        if (rparts.length !== 3) continue;
+        var rmo = parseInt(rparts[1], 10);
+        if (rmo >= 1 && rmo <= 6) revData[rmo - 1] += bk.amount || 0;
+      }
+      drawBarChart('revenueChart', revLabels, revData, '#ff7200');
+      var expLabels = ['Fuel','Maintenance','Tolls','Insurance','Other'];
+      var expData = [0,0,0,0,0];
+      var cats = ['Fuel','Maintenance','Tolls','Insurance','Other'];
+      for (var ei = 0; ei < expenses.length; ei++) {
+        var catIdx = cats.indexOf(expenses[ei].category);
+        if (catIdx === -1) catIdx = 4;
+        expData[catIdx] += expenses[ei].amount || 0;
+      }
+      drawDoughnutChart('expenseChart', cats, expData, ['#ff7200','#3b82f6','#22c55e','#f59e0b','#8b5cf6']);
+    }
+    if (state.route === '/analytics') {
+      var aLabels = ['Jan','Feb','Mar'];
+      var aData = [0,0,0];
+      for (var bi = 0; bi < bookings.length; bi++) {
+        if (!bookings[bi].date || bookings[bi].status === 'cancelled') continue;
+        var aparts = String(bookings[bi].date).split('-');
+        if (aparts.length !== 3) continue;
+        var m = parseInt(aparts[1],10);
+        if (m === 1) aData[0] += bookings[bi].amount || 0;
+        else if (m === 2) aData[1] += bookings[bi].amount || 0;
+        else if (m === 3) aData[2] += bookings[bi].amount || 0;
+      }
+      drawBarChart('analyticsRevenueChart', aLabels, aData, '#ff7200');
+      var eLabels = ['Fuel','Maintenance','Tolls','Insurance','Other'];
+      var eData = [0,0,0,0,0];
+      var eCats = ['Fuel','Maintenance','Tolls','Insurance','Other'];
+      for (var eii = 0; eii < expenses.length; eii++) {
+        var eci = eCats.indexOf(expenses[eii].category);
+        if (eci === -1) eci = 4;
+        eData[eci] += expenses[eii].amount || 0;
+      }
+      drawDoughnutChart('analyticsExpenseChart', eCats, eData, ['#ff7200','#3b82f6','#22c55e','#f59e0b','#8b5cf6']);
+    }
+  }, 50);
+
+  // Handle sidebar class
+  var sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) {
+    if (state.sidebarCollapsed) sidebarEl.classList.add('collapsed');
+    else sidebarEl.classList.remove('collapsed');
+  }
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', async function() {
+  state.lightMode = getFromLS('lightMode', false);
+  state.sidebarCollapsed = getFromLS('sidebarCollapsed', false);
+  applyTheme();
+  render(); // show something immediately (login page while we check the session)
+  var saved = getFromLS('session', null);
+  if (saved && saved.mobile) {
+    authUser = saved;
+    try { await loadAllData(); } catch (e) { console.error('Data load failed:', e); }
+    render();
+  }
+});
+</script>
+</body>
+</html>
