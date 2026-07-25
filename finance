@@ -1,0 +1,172 @@
+-- ============================================================
+-- MARC8 FLEET FINANCE OS — SUPABASE SCHEMA
+-- Reconstructed from the client's sb.from(...) calls, the MAP
+-- object's column names, and the verify_login RPC.
+-- ============================================================
+
+-- ---------- CONFIG / LOOKUP TABLES ----------
+
+create table if not exists cars (
+  number     text primary key,        -- e.g. 'MH-12-QE-1122'
+  name       text not null             -- e.g. 'Toyota Innova'
+);
+
+create table if not exists platforms (
+  name       text primary key          -- e.g. 'Ola', 'Uber'
+);
+
+create table if not exists ledger_categories (
+  name        text primary key,
+  sort_order  integer not null default 0
+);
+create index if not exists idx_ledger_categories_sort on ledger_categories (sort_order);
+
+create table if not exists expense_types (
+  name       text primary key
+);
+
+create table if not exists payment_modes (
+  name       text primary key          -- 'Cash', 'UPI', 'Bank Transfer', 'Unpaid', ...
+);
+
+create table if not exists settings (
+  key        text primary key,
+  value      jsonb
+);
+
+-- ---------- ROLES & LOGIN (custom auth, not Supabase Auth) ----------
+
+create table if not exists roles (
+  id           text primary key,        -- e.g. 'role_xxxxxxx'
+  name         text not null,
+  mobile       text,
+  role_def     text,                    -- free-text role/title label
+  permissions  jsonb not null default '{}'::jsonb,
+  created_at   timestamptz not null default now()
+);
+create index if not exists idx_roles_created_at on roles (created_at);
+
+-- app_users holds the PIN; it must never be selectable from the browser —
+-- login goes through the verify_login() RPC below instead.
+create table if not exists app_users (
+  mobile     text primary key,          -- 10-digit Indian mobile, validated client-side
+  pin        text not null,             -- 6-digit PIN (hash this in production — see note below)
+  name       text not null,
+  role_id    text references roles(id) on delete cascade
+);
+
+-- ---------- OPERATIONAL DATA ----------
+-- id columns here are client-generated strings from generateEntryID(),
+-- e.g. 'MARC8-2026-LX3F9K2A' — not serial/uuid.
+
+create table if not exists earnings (
+  id                    text primary key,
+  car_name              text not null,
+  car_number            text not null references cars(number),
+  platform              text,
+  booking_id            text,
+  datetime              timestamptz not null,   -- scheduled/trip date
+  total_fare            numeric(12,2) not null default 0,
+  doorstep_charges      numeric(12,2) not null default 0,
+  platform_commission   numeric(12,2) not null default 0,
+  expected_credit_date  date,
+  received              boolean not null default false
+);
+create index if not exists idx_earnings_datetime on earnings (datetime);
+create index if not exists idx_earnings_car_number on earnings (car_number);
+
+create table if not exists offline_collections (
+  id                text primary key,
+  collection_date   date not null,
+  target_car        text not null references cars(number),
+  amount_collected  numeric(12,2) not null default 0,
+  total_amount      numeric(12,2) not null default 0,
+  ledger_category   text,
+  remarks           text default ''
+);
+create index if not exists idx_offline_collections_date on offline_collections (collection_date);
+
+create table if not exists expenses (
+  id             text primary key,
+  expense_type   text,
+  paid_to        text,                  -- a car number, or 'Fleet-wide'
+  payment_mode   text,
+  amount         numeric(12,2) not null default 0,
+  expense_date   date,
+  created_at     timestamptz not null default now()
+);
+create index if not exists idx_expenses_created_at on expenses (created_at);
+create index if not exists idx_expenses_date on expenses (expense_date);
+
+create table if not exists outstandings (
+  id                text primary key,
+  expected_date     date not null,
+  payment_to        text not null,
+  amount_owed       numeric(12,2) not null default 0,
+  outstanding_type  text not null,       -- 'Receivable' | 'Payable'
+  frequency         text not null,       -- 'one-time' | 'recurring'
+  recurring_group   text,                -- shared id linking one recurring series
+  status            text not null default 'Pending',  -- 'Pending' | 'Paid'
+  paid_date         date
+);
+create index if not exists idx_outstandings_expected_date on outstandings (expected_date);
+create index if not exists idx_outstandings_recurring_group on outstandings (recurring_group);
+
+-- One row per calendar month, chained opening→closing. month is 'YYYY-MM'.
+create table if not exists monthly_balances (
+  month            text primary key,
+  opening_balance  numeric(12,2) not null default 0,
+  closing_balance  numeric(12,2)          -- null while the month is still running
+);
+
+-- ============================================================
+-- LOGIN RPC — verifies mobile+PIN inside Postgres so app_users
+-- is never queried directly from the browser (enforce with RLS below).
+-- ============================================================
+create or replace function verify_login(p_mobile text, p_pin text)
+returns table (mobile text, name text, role_id text)
+language sql
+security definer
+set search_path = public
+as $$
+  select mobile, name, role_id
+  from app_users
+  where mobile = p_mobile and pin = p_pin;
+$$;
+
+revoke all on function verify_login(text, text) from public;
+grant execute on function verify_login(text, text) to anon, authenticated;
+
+-- ============================================================
+-- ROW LEVEL SECURITY
+-- The client uses the anon key for everything, so config/operational
+-- tables need permissive policies for anon — but app_users must stay
+-- locked down since it holds PINs; only verify_login() (security definer)
+-- may read it.
+-- ============================================================
+alter table cars enable row level security;
+alter table platforms enable row level security;
+alter table ledger_categories enable row level security;
+alter table expense_types enable row level security;
+alter table payment_modes enable row level security;
+alter table settings enable row level security;
+alter table roles enable row level security;
+alter table earnings enable row level security;
+alter table offline_collections enable row level security;
+alter table expenses enable row level security;
+alter table outstandings enable row level security;
+alter table monthly_balances enable row level security;
+alter table app_users enable row level security;   -- no policies added → no direct access at all
+
+create policy "anon full access" on cars for all using (true) with check (true);
+create policy "anon full access" on platforms for all using (true) with check (true);
+create policy "anon full access" on ledger_categories for all using (true) with check (true);
+create policy "anon full access" on expense_types for all using (true) with check (true);
+create policy "anon full access" on payment_modes for all using (true) with check (true);
+create policy "anon full access" on settings for all using (true) with check (true);
+create policy "anon full access" on roles for all using (true) with check (true);
+create policy "anon full access" on earnings for all using (true) with check (true);
+create policy "anon full access" on offline_collections for all using (true) with check (true);
+create policy "anon full access" on expenses for all using (true) with check (true);
+create policy "anon full access" on outstandings for all using (true) with check (true);
+create policy "anon full access" on monthly_balances for all using (true) with check (true);
