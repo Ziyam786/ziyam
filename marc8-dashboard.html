@@ -2008,8 +2008,8 @@ and Break down the costs"></textarea>
     </select></div>
     <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="addTeamName" placeholder="Anita Desai"></div>
     <div class="form-group"><label class="form-label">Mobile Number *</label><input class="form-input" id="addTeamMobile" placeholder="10-digit mobile (starts 6-9)" maxlength="10"></div>
-    <div class="form-group"><label class="form-label">PIN *</label><input class="form-input" id="addTeamOtp" placeholder="6-digit login PIN" inputmode="numeric" maxlength="6" autocomplete="off" oninput="otpGuard(this,'addTeamSubmitBtn')"><div class="field-error" id="addTeamOtpErr"><i class="ti ti-alert-circle"></i>PIN must be exactly 6 digits</div></div>
-    <div class="form-actions"><button class="btn" onclick="closeModal('modalAddTeam')">Cancel</button><button class="btn btn-primary" id="addTeamSubmitBtn" onclick="addTeamMember()">Add Member</button></div>
+    <div class="form-group"><label class="form-label">Password *</label><input class="form-input" id="addTeamOtp" type="password" placeholder="Enter a password (min 8 characters)" autocomplete="off"><div class="field-error" id="addTeamOtpErr" style="display:none"><i class="ti ti-alert-circle"></i>Password must be at least 8 characters</div></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal('modalAddTeam')">Cancel</button><button class="btn btn-primary" id="addTeamSubmitBtn" onclick="submitTeamMember()">Add Member</button></div>
   </div>
 </div>
 
@@ -3774,7 +3774,7 @@ function openTeamMemberModal(role) {
   resetTeamForm();
   document.getElementById('addTeamTitle').textContent = 'Add Team Member';
   document.getElementById('addTeamSubmitBtn').textContent = 'Add Member';
-  document.getElementById('addTeamSubmitBtn').disabled = true;   // OTP required before save
+  document.getElementById('addTeamSubmitBtn').disabled = false;   // validated on submit instead
   document.getElementById('addTeamEditId').value = '';
   openModal('modalAddTeam');
   // `role` arrives as a display label from the dropdown — normalise to a code.
@@ -3787,7 +3787,7 @@ function resetTeamForm() {
   if (otp) {
     otp.classList.remove('input-error');
     delete otp.dataset.optional;                       // Add flow → PIN is required again
-    otp.placeholder = '6-digit login PIN';
+    otp.placeholder = 'Enter a password (min 8 characters)';
     const e=document.getElementById('addTeamOtpErr'); if(e) e.classList.remove('show');
   }
 }
@@ -8354,5 +8354,50 @@ async function loginWithPassword() {
   }
 }
 </script>
-</body>
+</body><script>
+async function submitTeamMember() {
+  const editId = document.getElementById('addTeamEditId').value;
+  if (editId) { return addTeamMember(); }
+
+  const role = document.getElementById('addTeamRole').value.trim();
+  const name = document.getElementById('addTeamName').value.trim();
+  const mobile = document.getElementById('addTeamMobile').value.replace(/\D/g,'').replace(/^91/,'');
+  const password = document.getElementById('addTeamOtp').value.trim();
+
+  if (!role) { toast('Role is required'); return; }
+  if (!name) { toast('Name is required'); return; }
+  if (!/^[6-9]\d{9}$/.test(mobile)) { toast('Mobile must be 10 digits and start with 6, 7, 8 or 9'); return; }
+  if (!password || password.length < 8) { toast('Password must be at least 8 characters'); return; }
+
+  const mob10 = mobile.slice(-10);
+  const dup = DB.team.find(m => String(m.mobile||'').replace(/\D/g,'').replace(/^91/,'').slice(-10) === mob10 && m.role === role);
+  if (dup) { toast(`+91 ${mob10} is already added as ${roleLabel(role)}`); return; }
+
+  const btn = document.getElementById('addTeamSubmitBtn');
+  const prevLabel = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData && sessionData.session && sessionData.session.access_token;
+    const res = await fetch(SUPABASE_URL + '/functions/v1/quick-action', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: JSON.stringify({ kind: 'staff', phone: '91' + mob10, password, full_name: name, role }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || out.error) throw new Error(out.error || 'Failed to create account');
+    toast(`${roleLabel(role)} "${name}" added`);
+    closeModal('modalAddTeam');
+    resetTeamForm();
+    document.getElementById('addTeamEditId').value = '';
+    await loadTeamFromSupabase();
+  } catch (e) {
+    console.error('[TEAM] Create-via-auth failed:', e);
+    toast('Could not create account: ' + (e.message || e));
+  } finally {
+    btn.disabled = false; btn.textContent = prevLabel;
+  }
+}
+</script>
+
 </html>
