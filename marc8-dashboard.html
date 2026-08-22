@@ -996,9 +996,11 @@
         <label class="auth-label">Mobile Number</label>
         <div class="phone-field">
           <div class="cc">+91 <i class="ti ti-chevron-down" style="font-size:14px"></i></div>
-          <input id="phoneInput" inputmode="numeric" placeholder="00000 00000" maxlength="10" onkeydown="if(event.key==='Enter')sendOTP()">
+    <input id="phoneInput" inputmode="numeric" placeholder="00000 00000" maxlength="10" onkeydown="if(event.key==='Enter')loginWithPassword()">
         </div>
-        <button class="auth-btn" id="getOtpBtn" onclick="sendOTP()">Continue <i class="ti ti-arrow-right" style="font-size:16px"></i></button>
+        <label class="auth-label" style="margin-top:14px">Password</label>
+        <input id="passwordInput" type="password" class="form-input" placeholder="Enter your password" onkeydown="if(event.key==='Enter')loginWithPassword()">
+        <button class="auth-btn" id="getOtpBtn" onclick="loginWithPassword()" style="margin-top:18px">Sign In <i class="ti ti-arrow-right" style="font-size:16px"></i></button>
         <div class="auth-terms">By continuing, you agree to our <a>Automatic Security Protocol</a> and acknowledge the <a>Data Encryption Standards</a>.</div>
       </div>
 
@@ -8302,6 +8304,55 @@ setTimeout(hideBootSplash, 5000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
   else watch();
 })();
+</script>
+<script>
+async function loginWithPassword() {
+  const digits = normalizeIndianMobile(document.getElementById('phoneInput').value);
+  const password = document.getElementById('passwordInput').value;
+
+  if (!isValidIndianMobile(digits)) {
+    toast('Please enter a valid 10-digit Indian mobile number.');
+    return;
+  }
+  if (!password) {
+    toast('Please enter your password.');
+    return;
+  }
+  if (!requireSupabase()) return;
+
+  setGetOtpLoading(true);
+  try {
+    const e164 = '91' + digits;
+    const { data: authData, error: authErr } = await supabaseClient.auth.signInWithPassword({ phone: e164, password });
+    if (authErr || !authData || !authData.user) {
+      console.warn('[AUTH] password sign-in failed:', authErr && authErr.message);
+      toast('Incorrect mobile number or password.');
+      return;
+    }
+
+    const { data: lk, error: lErr } = await supabaseClient.rpc('marc8_login_lookup', { p_mobile: digits });
+    if (lErr || !lk || (!lk.profile && !lk.owner)) {
+      console.error('[AUTH] profile lookup failed after password sign-in:', lErr);
+      toast('Signed in, but no linked account was found. Contact administrator.');
+      await supabaseClient.auth.signOut();
+      return;
+    }
+
+    const profile = lk.profile || null, owner = lk.owner || null;
+    const prof = profile
+      ? { id: profile.id, name: profile.name, mobile: profile.mobile, role: profile.role, owner_id: owner ? owner.id : null }
+      : { id: owner.id, name: owner.name, mobile: owner.mobile || digits, role: 'owner', owner_id: owner.id };
+    if (owner) upsertOwnerCache({ id: owner.id, owner_name: owner.name, mobile: owner.mobile });
+
+    console.log('[AUTH] Password login successful:', prof.name);
+    loginAsProfile(prof, true);
+  } catch (e) {
+    console.error('[AUTH] password login unexpected error:', e);
+    toast('Network error — check your connection and try again.');
+  } finally {
+    setGetOtpLoading(false);
+  }
+}
 </script>
 </body>
 </html>
