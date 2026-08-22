@@ -1983,7 +1983,7 @@ and Break down the costs"></textarea>
     <input type="hidden" id="addOwnerEditId">
     <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="addOwnerName" placeholder="Raj Kumar"></div>
     <div class="form-group"><label class="form-label">Mobile Number *</label><input class="form-input" id="addOwnerMobile" placeholder="10-digit mobile" maxlength="10"></div>
-    <div class="form-group"><label class="form-label">PIN *</label><input class="form-input" id="addOwnerOtp" placeholder="6-digit login PIN" inputmode="numeric" maxlength="6" autocomplete="off" oninput="otpGuard(this,'addOwnerSubmitBtn')"><div class="field-error" id="addOwnerOtpErr"><i class="ti ti-alert-circle"></i>PIN must be exactly 6 digits</div></div>
+    <div class="form-group"><label class="form-label">Password *</label><input class="form-input" id="addOwnerOtp" type="password" placeholder="Enter a password (min 8 characters)" autocomplete="off"><div class="field-error" id="addOwnerOtpErr" style="display:none"><i class="ti ti-alert-circle"></i>Password must be at least 8 characters</div></div>
     <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="addOwnerEmail" placeholder="raj@example.com"></div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">Bank Name</label><input class="form-input" id="addOwnerBank" placeholder="SBI"></div>
@@ -1991,7 +1991,7 @@ and Break down the costs"></textarea>
     </div>
     <div class="form-group"><label class="form-label">Account Number</label><input class="form-input" id="addOwnerAccNum" placeholder="123456789012" inputmode="numeric" autocomplete="off" oninput="onlyDigits(this)"><div class="field-error" id="addOwnerAccNumErr"><i class="ti ti-alert-circle"></i>Only numbers allowed</div></div>
     <div class="form-group"><label class="form-label">Confirm Account Number</label><input class="form-input" id="addOwnerAccNum2" placeholder="Re-enter account number" inputmode="numeric" autocomplete="off" onpaste="return false" oninput="onlyDigits(this)"><div class="field-error" id="addOwnerAccNum2Err"><i class="ti ti-alert-circle"></i>Only numbers allowed</div></div>
-    <div class="form-actions"><button class="btn" onclick="closeModal('modalAddOwner')">Cancel</button><button class="btn btn-primary" id="addOwnerSubmitBtn" onclick="addOwner()">Add Owner</button></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal('modalAddOwner')">Cancel</button><button class="btn btn-primary" id="addOwnerSubmitBtn" onclick="submitOwner()">Add Owner</button></div>
   </div>
 </div>
 
@@ -3907,7 +3907,7 @@ function resetOwnerForm() {
   if (otp) {
     otp.classList.remove('input-error');
     delete otp.dataset.optional;                       // Add flow → PIN is required again
-    otp.placeholder = '6-digit login PIN';
+    otp.placeholder = 'Enter a password (min 8 characters)';
     const e=document.getElementById('addOwnerOtpErr'); if(e) e.classList.remove('show');
   }
 }
@@ -3917,7 +3917,7 @@ function openAddOwner() {
   document.getElementById('addOwnerEditId').value = '';
   document.getElementById('addOwnerTitle').textContent = 'Add Owner';
   document.getElementById('addOwnerSubmitBtn').textContent = 'Add Owner';
-  document.getElementById('addOwnerSubmitBtn').disabled = true;   // OTP required before save
+  document.getElementById('addOwnerSubmitBtn').disabled = false;   // OTP required before save
   openModal('modalAddOwner');
 }
 
@@ -8398,6 +8398,59 @@ async function submitTeamMember() {
     btn.disabled = false; btn.textContent = prevLabel;
   }
 }
+</script><script>
+async function submitOwner() {
+  const editId = document.getElementById('addOwnerEditId').value;
+  if (editId) { return addOwner(); }
+
+  const name = document.getElementById('addOwnerName').value.trim();
+  const mobile = document.getElementById('addOwnerMobile').value.trim();
+  const email = document.getElementById('addOwnerEmail').value.trim();
+  const accNum = document.getElementById('addOwnerAccNum').value.trim();
+  const accNum2 = document.getElementById('addOwnerAccNum2').value.trim();
+  const password = document.getElementById('addOwnerOtp').value.trim();
+
+  if (!name || !mobile) { toast('Name and mobile required'); return; }
+  if (!password || password.length < 8) { toast('Password must be at least 8 characters'); return; }
+  if (accNum !== accNum2) { toast('Account numbers do not match — please re-check'); return; }
+  if (!SB.ready()) { toast('Supabase is not connected — cannot save owner'); return; }
+
+  const bankName = document.getElementById('addOwnerBank').value;
+  const ifsc = document.getElementById('addOwnerIFSC').value.toUpperCase();
+  const ownerCode = genCode('OWN');
+  const mob10 = mobile.replace(/\D/g,'').replace(/^91/,'').slice(-10);
+
+  const btn = document.getElementById('addOwnerSubmitBtn');
+  const prev = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData && sessionData.session && sessionData.session.access_token;
+    const res = await fetch(SUPABASE_URL + '/functions/v1/quick-action', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: JSON.stringify({
+        kind: 'owner', phone: '91' + mob10, password, full_name: name,
+        owner_code: ownerCode, email: email || null,
+        bank_name: bankName || null, account_number: accNum || null, ifsc_code: ifsc || null,
+      }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || out.error) throw new Error(out.error || 'Failed to create owner account');
+
+    await hydrateOwnersCarsFromSupabase();
+    closeModal('modalAddOwner');
+    resetOwnerForm();
+    document.getElementById('addOwnerEditId').value = '';
+    renderAll();
+    toast(`Owner "${name}" added`);
+  } catch (e) {
+    console.error('[OWNER] Create-via-auth failed:', e);
+    toast('Could not create owner: ' + (e.message || e));
+  } finally {
+    btn.disabled = false; btn.textContent = prev;
+  }
+}
 </script>
+
 
 </html>
