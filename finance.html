@@ -2402,15 +2402,14 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       </div>
     </div>
     <div class="login-field">
-      <label>6-Digit PIN</label>
-      <input type="password" id="login-pin" placeholder="••••••" inputmode="numeric" maxlength="6"
-             autocomplete="current-password" oninput="APP.onlyDigits(this,6)" onkeydown="APP.loginKey(event)">
+      <label>Password</label>
+      <input type="password" id="login-pin" placeholder="Password"
+             autocomplete="current-password" onkeydown="APP.loginKey(event)">
     </div>
     <div id="login-error" class="login-error"></div>
     <button class="login-btn" id="login-btn" onclick="APP.authenticate()">Sign In</button>
     <div class="login-hint">
-      <strong>Indian mobile only</strong> — 10 digits starting with 6, 7, 8 or 9.<br>
-      <strong>Seeded Super Admin:</strong> 9876543210 / PIN 123456
+      <strong>Indian mobile only</strong> — 10 digits starting with 6, 7, 8 or 9.
     </div>
   </div>
 </div>
@@ -3025,9 +3024,8 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
                  inputmode="numeric" maxlength="10" oninput="APP.onlyDigits(this,10)">
         </div>
         <div class="form-group">
-          <label for="agentPin">6-Digit Login PIN</label>
-          <input type="text" id="agentPin" class="form-input" placeholder="e.g. 246810"
-                 inputmode="numeric" maxlength="6" oninput="APP.onlyDigits(this,6)">
+          <label for="agentPin">Login Password</label>
+          <input type="password" id="agentPin" class="form-input" placeholder="At least 8 characters" autocomplete="new-password">
         </div>
         <div class="form-group">
           <label for="agentRoleDef">Role Definition</label>
@@ -3073,18 +3071,78 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
   'use strict';
 
   /* ============================================================
-     SUPABASE — CLOUD BACKEND (single source of truth)
-     Every row lives in Postgres. Nothing is persisted in the
-     browser except the signed-in session marker.
-     ============================================================ */
-  var SUPABASE_URL = 'https://cprtfqbkpmirjjmydhnn.supabase.co';
-  // Publishable key: sb_publishable_NwGZVEEX7VEui-DKLDxrwQ_nJmzYQ-a
-  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwcnRmcWJrcG1pcmpqbXlkaG5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2ODg4NTAsImV4cCI6MjA5OTI2NDg1MH0.6kMR0PzcwHiDRWwkPJ1szRlkWm9C5OHT5hlC8BjGxSg';
+     FINANCE BACKEND — a real authenticated API, not a direct-from-
+     browser Supabase connection. Every row lives in Postgres behind
+     it. Nothing is persisted in the browser except the signed-in
+     JWT (sessionStorage) and the session marker.
 
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    realtime: { params: { eventsPerSecond: 10 } }
-  });
+     `sb` below is a small compatibility shim exposing the exact
+     handful of supabase-js query-builder calls this file already
+     uses (.from().insert/update/upsert/delete/eq, .channel().on()
+     .subscribe()) — every one of them now calls the real API
+     instead. This kept the ~7000 lines below this point unchanged;
+     only this init block, the login/boot flow, and one admin
+     "create agent" flow (which used to write a PIN directly) were
+     rewritten.
+     ============================================================ */
+  var FINANCE_API_BASE = 'https://finance-api.ziyam.in/api/v1';
+  var AUTH_TOKEN = null;
+
+  function apiRequest(method, path, body) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (AUTH_TOKEN) headers.Authorization = 'Bearer ' + AUTH_TOKEN;
+    return fetch(FINANCE_API_BASE + path, {
+      method: method,
+      headers: headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok) return { data: null, error: { message: (json && json.error) || ('HTTP ' + res.status), status: res.status } };
+        return { data: json.data !== undefined ? json.data : json, error: null };
+      });
+    }).catch(function (e) {
+      return { data: null, error: { message: e.message || 'Network error' } };
+    });
+  }
+
+  var sb = {
+    from: function (table) {
+      return {
+        insert: function (row) { return apiRequest('POST', '/finance/' + table, row); },
+        upsert: function (rows, opts) {
+          var qs = opts && opts.ignoreDuplicates ? '?ignoreDuplicates=true' : '';
+          return apiRequest('PUT', '/finance/' + table + qs, rows);
+        },
+        update: function (patch) {
+          return { eq: function (idCol, id) { return apiRequest('PATCH', '/finance/' + table + '/' + encodeURIComponent(id), patch); } };
+        },
+        delete: function () {
+          return {
+            eq: function (col, val) {
+              return col === 'recurring_group'
+                ? apiRequest('DELETE', '/finance/' + table + '/by-column/recurring_group/' + encodeURIComponent(val))
+                : apiRequest('DELETE', '/finance/' + table + '/' + encodeURIComponent(val));
+            }
+          };
+        }
+      };
+    },
+    /* Realtime is simulated with a periodic poll instead of a live
+       Postgres-changes subscription — this is an internal finance tool
+       used by a small team, not something that needs sub-second sync. */
+    channel: function () {
+      var callbacks = [];
+      var api = {
+        on: function (_event, _filter, cb) { callbacks.push(cb); return api; },
+        subscribe: function (statusCb) {
+          if (statusCb) statusCb('SUBSCRIBED');
+          setInterval(function () { callbacks.forEach(function (cb) { cb(); }); }, 20000);
+          return api;
+        }
+      };
+      return api;
+    }
+  };
 
   /* Payment modes are fixed company-wide — not configurable per deployment. */
   var PAYMENT_MODES = ['Cash', 'UPI', 'Bank Transfer', 'Card'];
@@ -3243,20 +3301,19 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
   var DB = {
     loadAll: function () {
       setSync('syncing', 'Loading…');
-      return Promise.all([
-        sb.from('cars').select('*').order('number'),
-        sb.from('platforms').select('*').order('name'),
-        sb.from('ledger_categories').select('*').order('sort_order'),
-        sb.from('expense_types').select('*').order('name'),
-        sb.from('payment_modes').select('*').order('name'),
-        sb.from('settings').select('*'),
-        sb.from('roles').select('*').order('created_at'),
-        sb.from('earnings').select('*').order('datetime'),
-        sb.from('offline_collections').select('*').order('collection_date'),
-        sb.from('expenses').select('*').order('created_at'),
-        sb.from('outstandings').select('*').order('expected_date'),
-        sb.from('monthly_balances').select('*').order('month')
-      ]).then(function (res) {
+      // One authenticated call to the finance backend, reshaped into the same
+      // res[0..11] positional array the rest of this function already expects
+      // — everything below this point is unchanged from the Supabase version.
+      return apiRequest('GET', '/finance/bootstrap').then(function (boot) {
+        if (boot.error) throw boot.error;
+        var d = boot.data;
+        STATE.permissions = d.permissions || {};
+        var res = [
+          { data: d.cars }, { data: d.platforms }, { data: d.ledger_categories },
+          { data: d.expense_types }, { data: d.payment_modes }, { data: d.settings },
+          { data: d.roles }, { data: d.earnings }, { data: d.offline_collections },
+          { data: d.expenses }, { data: d.outstandings }, { data: d.monthly_balances }
+        ];
         var bad = res.find(function (r) { return r.error; });
         if (bad) throw bad.error;
 
@@ -6032,14 +6089,14 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
     addAgent: function () {
       var name = v('agentName');
       var mobile = v('agentMobile');
-      var pin = v('agentPin');
+      var password = v('agentPin');
       var roleDef = v('agentRoleDef');
       if (!name) { alert('Please enter the agent name.'); return; }
       if (!INDIAN_MOBILE.test(mobile)) {
         alert('Enter a valid Indian mobile number: 10 digits starting with 6, 7, 8 or 9.');
         return;
       }
-      if (!SIX_DIGIT_PIN.test(pin)) { alert('The login PIN must be exactly 6 digits.'); return; }
+      if (!password || password.length < 8) { alert('The password must be at least 8 characters.'); return; }
 
       var permGrid = document.getElementById('agentPermGrid');
       var permChecks = permGrid.querySelectorAll('input[type="checkbox"]');
@@ -6051,12 +6108,13 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       DB.insert('roles', {
         id: roleId, name: name, mobile: mobile, role_def: roleDef, permissions: permissions
       }).then(function () {
-        // The agent's login lives in app_users; the PIN is write-only from the client.
-        return sb.from('app_users').insert({ mobile: mobile, pin: pin, name: name, role_id: roleId })
+        // The agent's real login account, created via the real auth backend
+        // (bcrypt + JWT) — no PIN is ever written anywhere anymore.
+        return apiRequest('POST', '/auth/register', { name: name, mobile: mobile, password: password, roleId: roleId })
           .then(function (r) {
             if (r.error) {
               // Don't leave a role behind with no login attached to it.
-              return sb.from('roles').delete().eq('id', roleId).then(function () { throw r.error; });
+              return apiRequest('DELETE', '/finance/roles/' + encodeURIComponent(roleId)).then(function () { throw r.error; });
             }
           });
       }).then(function () {
@@ -6067,9 +6125,10 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
         document.getElementById('agentName').value = '';
         document.getElementById('agentMobile').value = '';
         document.getElementById('agentPin').value = '';
-        alert('Agent created. They can sign in with +91 ' + mobile + ' and their 6-digit PIN.');
+        alert('Agent created. They can sign in with +91 ' + mobile + ' and their password.');
       }).catch(function (e) {
-        if (e && e.code === '23505') alert('That mobile number is already registered to another agent.');
+        var msg = (e && e.message) || '';
+        if (/already exists/i.test(msg)) alert('That mobile number is already registered to another agent.');
         else dbError('create agent', e);
       });
     },
@@ -6388,15 +6447,15 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
 
     authenticate: function () {
       var mobile = (document.getElementById('login-mobile').value || '').trim();
-      var pin = (document.getElementById('login-pin').value || '').trim();
+      var password = (document.getElementById('login-pin').value || '').trim();
       var btn = document.getElementById('login-btn');
 
       if (!INDIAN_MOBILE.test(mobile)) {
         loginError('Enter a valid Indian mobile number — 10 digits starting with 6, 7, 8 or 9.');
         return;
       }
-      if (!SIX_DIGIT_PIN.test(pin)) {
-        loginError('Your PIN must be exactly 6 digits.');
+      if (!password) {
+        loginError('Enter your password.');
         return;
       }
 
@@ -6404,23 +6463,38 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       btn.disabled = true;
       btn.textContent = 'Signing in…';
 
-      // PINs are verified inside Postgres — app_users is never readable from the browser.
-      sb.rpc('verify_login', { p_mobile: mobile, p_pin: pin }).then(function (res) {
-        if (res.error) throw res.error;
-        var user = (res.data && res.data.length) ? res.data[0] : null;
-        if (!user) {
-          loginError('Access denied — mobile number or PIN is incorrect.');
+      // Real password auth, verified server-side — the backend never exposes
+      // password hashes or issues a session without checking them.
+      apiRequest('POST', '/auth/login', { mobile: mobile, password: password }).then(function (res) {
+        if (res.error || !res.data || !res.data.token) {
+          loginError('Access denied — mobile number or password is incorrect.');
           btn.disabled = false;
           btn.textContent = 'Sign In';
           return;
         }
-        var session = { mobile: user.mobile, role: user.role_id, name: user.name };
+        var user = res.data.user;
+        var session = { mobile: user.mobile, role: user.roleId, name: user.name, token: res.data.token };
         sessionStorage.setItem('marc8_session', JSON.stringify(session));
-        applySession(session);
-        btn.disabled = false;
-        btn.textContent = 'Sign In';
+        AUTH_TOKEN = session.token;
+        // Nothing was loadable pre-login (every finance route requires the
+        // token we just got), so this is the first real DB.loadAll() call —
+        // unlike the old Supabase version, which had already loaded
+        // everything before the login screen even appeared.
+        DB.loadAll().then(function () {
+          recalcAll();
+          initFilterDropdowns();
+          enforceDateBoundaries();
+          applySession(session);
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }).catch(function (e) {
+          console.error('[Finance API] post-login load', e);
+          loginError('Signed in, but could not load data. Check your connection and try again.');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        });
       }).catch(function (e) {
-        console.error('[Supabase] verify_login', e);
+        console.error('[Finance API] login', e);
         loginError('Could not reach the server. Check your connection and try again.');
         btn.disabled = false;
         btn.textContent = 'Sign In';
@@ -6429,6 +6503,7 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
 
     logout: function () {
       sessionStorage.removeItem('marc8_session');
+      AUTH_TOKEN = null;
       location.reload();
     },
 
@@ -6790,32 +6865,46 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
 
     bindGlobalClicks();
 
-    // Everything comes from Supabase — nothing is read from local storage.
+    // The API now requires a valid token for every finance route, so there's
+    // nothing to load until a stored session is restored — unlike the old
+    // Supabase version, which fetched everything before checking who (if
+    // anyone) was signed in.
+    var session = null;
+    try {
+      var s = sessionStorage.getItem('marc8_session');
+      if (s) session = JSON.parse(s);
+    } catch (e) { /* silent */ }
+
+    if (!session || !session.token) {
+      sessionStorage.removeItem('marc8_session');
+      setSync('live', 'Connected');
+      return;
+    }
+
+    AUTH_TOKEN = session.token;
+
     DB.loadAll().then(function () {
       recalcAll();
       initFilterDropdowns();
       enforceDateBoundaries();
 
-      var session = null;
-      try {
-        var s = sessionStorage.getItem('marc8_session');
-        if (s) session = JSON.parse(s);
-      } catch (e) { /* silent */ }
-
       // A session is only valid while its role still exists in the cloud.
-      var stillValid = session && session.mobile &&
-        STATE.roles.some(function (r) { return r.id === session.role; });
+      var stillValid = STATE.roles.some(function (r) { return r.id === session.role; });
 
       if (stillValid) {
         applySession(session);
       } else {
         sessionStorage.removeItem('marc8_session');
+        AUTH_TOKEN = null;
         setSync('live', 'Connected');
       }
     }).catch(function (e) {
-      console.error('[Supabase] initial load', e);
+      console.error('[Finance API] initial load', e);
+      // An expired/invalid token lands here too (401) — treat it the same as no session.
+      sessionStorage.removeItem('marc8_session');
+      AUTH_TOKEN = null;
       setSync('error', 'Offline');
-      loginError('Cannot reach the Marc8 cloud database. Check your connection and reload.');
+      loginError('Session expired or cannot reach the server — please sign in again.');
     });
   }
 
