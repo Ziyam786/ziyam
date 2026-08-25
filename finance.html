@@ -6586,6 +6586,8 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       });
       var otherWrap = document.getElementById('mo_otherWrap');
       if (otherWrap) otherWrap.style.display = 'none';
+      var mxOtherWrap = document.getElementById('mx_otherWrap');
+      if (mxOtherWrap) mxOtherWrap.style.display = 'none';
       this.populateModalSelects();
       document.getElementById('modalEntryType').value = type;
       document.getElementById('modalEntryType').style.display = 'none';
@@ -6636,7 +6638,14 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
         set('mo_date', rec.collectionDate);
         set('mo_remarks', rec.remarks || '');
       } else if (type === 'expenses') {
-        set('mx_type', rec.expenseType);
+        var exCat = rec.expenseType || '';
+        if (exCat.indexOf('Other: ') === 0) {
+          set('mx_type', 'Other');
+          var xow = document.getElementById('mx_otherWrap'); if (xow) xow.style.display = '';
+          set('mx_otherComments', exCat.slice(7));
+        } else {
+          set('mx_type', exCat);
+        }
         set('mx_paidTo', rec.paidTo);
         set('mx_amount', rec.amount);
         set('mx_mode', rec.paymentMode);
@@ -6664,12 +6673,24 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       var catOptions = STATE.config.ledgerCategories.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
       var catEl = document.getElementById('mo_category');
       if (catEl) catEl.innerHTML = '<option value="" disabled selected>Select Category</option>' + catOptions;
+      // Spend Category (mx_type) previously never got its options set here —
+      // it was a plain text input, so edits made in Control Panel → Spend
+      // Categories never actually showed up when logging a payment. Wired
+      // the same way as Collection Category above.
+      var expOptions = STATE.config.expenseTypes.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+      var expEl = document.getElementById('mx_type');
+      if (expEl) expEl.innerHTML = '<option value="" disabled selected>Select Category</option>' + expOptions;
       enforceDateBoundaries();
     },
 
     onCategoryChange: function () {
       var val = document.getElementById('mo_category').value;
       document.getElementById('mo_otherWrap').style.display = val === 'Other' ? '' : 'none';
+    },
+
+    onExpenseTypeChange: function () {
+      var val = document.getElementById('mx_type').value;
+      document.getElementById('mx_otherWrap').style.display = val === 'Other' ? '' : 'none';
     },
 
     saveModalEntry: function () {
@@ -6717,15 +6738,16 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
           remarks: document.getElementById('mo_remarks').value || ''
         }];
       } else if (type === 'expenses') {
-        var exType = document.getElementById('mx_type').value.trim();
+        var exType = document.getElementById('mx_type').value;
         var paidTo = document.getElementById('mx_paidTo').value.trim();
         var xamt = parseFloat(document.getElementById('mx_amount').value) || 0;
         var xdt = document.getElementById('mx_date').value;
         if (!exType || !paidTo || xamt <= 0 || !xdt) { alert('Please fill all required fields.'); return; }
+        var xother = exType === 'Other' ? (document.getElementById('mx_otherComments').value || 'Other') : '';
         stateKey = 'expenses';
         rows = [{
           id: generateEntryID(),
-          expenseType: exType,
+          expenseType: exType === 'Other' ? 'Other: ' + xother : exType,
           paidTo: paidTo,
           paymentMode: document.getElementById('mx_mode').value || 'Unpaid',
           amount: xamt,
@@ -7116,7 +7138,13 @@ body:not(.dark-mode) .pl-table .pl-grand-total { background: var(--chip); }
       <div id="modalFields-expenses" class="modal-fields" style="display:none;">
         <div class="form-group">
           <label>What For</label>
-          <input type="text" id="mx_type" class="form-input" placeholder="e.g. Fuel, Repair, Insurance">
+          <select id="mx_type" class="form-input" onchange="APP.onExpenseTypeChange()">
+            <option value="" disabled selected>Select Category</option>
+          </select>
+        </div>
+        <div class="form-group modal-full" id="mx_otherWrap" style="display:none;">
+          <label>Describe It</label>
+          <input type="text" id="mx_otherComments" class="form-input" placeholder="Enter description">
         </div>
         <div class="form-group">
           <label>Paid To</label>
